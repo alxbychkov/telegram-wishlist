@@ -10,7 +10,7 @@
 - 🔐 Аутентификация через Telegram
 - 📱 Нативный интерфейс Telegram Mini App
 
-## 🛠 Технологический стэк
+## 🛠 Технологический стек
 
 ### Frontend
 - Vue 3 (Composition API)
@@ -30,6 +30,7 @@
 
 ## 📦 Структура проекта
 
+```plaintext
 telegram-wishlist/
 ├── frontend/              # Vue 3 + Vite + TypeScript
 │   ├── src/
@@ -50,6 +51,7 @@ telegram-wishlist/
 │   ├── types.ts
 │   └── package.json
 └── README.md
+```
 
 ## 🚀 Быстрый старт
 
@@ -69,7 +71,7 @@ bun install
 
 # Настройка .env
 cp .env.example .env
-# Отредактируй .env и добавь свои данные
+# Отредактируйте .env и добавьте свои данные
 
 # Применение схемы БД
 bun run db:push
@@ -80,7 +82,7 @@ bun run db:generate
 # Запуск dev сервера
 bun run dev
 
-Backend будет доступен на http://localhost:3000
+# Backend будет доступен на http://localhost:3000
 ```
 
 ### Frontend
@@ -94,32 +96,47 @@ bun install
 
 # Настройка .env
 cp .env.example .env
-# Отредактируй .env
+# Отредактируйте .env
 
 # Запуск dev сервера
 npm run dev
 
-Frontend будет доступен на http://localhost:5173
+# Frontend будет доступен на http://localhost:5173
 ```
 
-📝 API Endpoints
-Authentication
+## 📝 API Endpoints
 
-POST /api/auth/login - Логин через Telegram
-GET /api/auth/me - Получить текущего пользователя
+### Authentication
+- **POST** `/api/auth/login` - Логин через Telegram
+- **GET** `/api/auth/me` - Получить текущего пользователя
 
-Wishlists
+### Wishlists
+- **GET** `/api/wishlists/my` - Мои вишлисты
+- **POST** `/api/wishlists` - Создать вишлист
+- **GET** `/api/wishlists/:slug` - Получить вишлист по ссылке
+- **PUT** `/api/wishlists/:id` - Обновить вишлист
+- **DELETE** `/api/wishlists/:id` - Удалить вишлист
 
-GET /api/wishlists/my - Мои вишлисты
-POST /api/wishlists - Создать вишлист
-GET /api/wishlists/:slug - Получить вишлист по ссылке
-PUT /api/wishlists/:id - Обновить вишлист
-DELETE /api/wishlists/:id - Удалить вишлист
+### Items
+- **POST** `/api/wishlists/:wishlistId/items` - Добавить подарок
+- **PUT** `/api/wishlists/items/:id` - Обновить подарок
+- **DELETE** `/api/wishlists/items/:id` - Удалить подарок
+- **POST** `/api/wishlists/items/:id/reserve` - Забронировать подарок
+- **DELETE** `/api/wishlists/items/:id/reserve` - Отменить бронирование
 
-Items
+## 💡 Соглашение по коммитам
 
-POST /api/wishlists/:wishlistId/items - Добавить подарок
-PUT /api/wishlists/items/:id - Обновить подарок
-DELETE /api/wishlists/items/:id - Удалить подарок
-POST /api/wishlists/items/:id/reserve - Забронировать подарок
-DELETE /api/wishlists/items/:id/reserve - Отменить бронирование
+Для упрощения работы с историей изменений используйте следующие префиксы в сообщениях коммитов:
+
+- **feat:** добавление новой функциональности
+- **fix:** исправление багов
+- **docs:** изменения в документации
+- **style:** исправления, не влияющие на логику (например, форматирование)
+- **refactor:** рефакторинг кода без изменения функциональности
+- **test:** добавление или обновление тестов
+- **chore:** обновление зависимостей, конфигураций и прочие задачи
+
+Пример:
+```bash
+git commit -m "feat: добавлена возможность бронирования подарков"
+```
