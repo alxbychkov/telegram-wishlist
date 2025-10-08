@@ -1,0 +1,186 @@
+<script setup lang="ts">
+import type { WishlistItem } from '../../types'
+import { PriorityLabels } from '../../types'
+
+defineProps<{
+  item: WishlistItem
+  isOwner: boolean
+}>()
+
+const emit = defineEmits<{
+  edit: [item: WishlistItem]
+  delete: [item: WishlistItem]
+  reserve: [item: WishlistItem]
+  unreserve: [item: WishlistItem]
+}>()
+</script>
+
+<template>
+  <div class="wishlist-item-card">
+    <div class="item-content">
+      <div class="item-image" v-if="item.imageUrl">
+        <img :src="item.imageUrl" :alt="item.title" />
+      </div>
+      
+      <div class="item-details">
+        <div class="item-header">
+          <h3 class="item-title">{{ item.title }}</h3>
+          <span 
+            v-if="item.priority > 0" 
+            :class="['priority-badge', `priority-${item.priority === 2 ? 'high' : 'medium'}`]"
+          >
+            {{ PriorityLabels[item.priority] }}
+          </span>
+        </div>
+        
+        <p v-if="item.description" class="item-description">
+          {{ item.description }}
+        </p>
+        
+        <div class="item-meta">
+          <span v-if="item.price" class="item-price">
+            {{ item.price.toLocaleString('ru-RU') }} ₽
+          </span>
+          <a 
+            v-if="item.url" 
+            :href="item.url" 
+            target="_blank"
+            class="item-link"
+            @click.stop
+          >
+            Ссылка →
+          </a>
+        </div>
+      </div>
+    </div>
+    
+    <div class="item-actions">
+      <template v-if="isOwner">
+        <button class="btn btn-sm btn-secondary" @click="emit('edit', item)">
+          Редактировать
+        </button>
+        <button class="btn btn-sm btn-danger" @click="emit('delete', item)">
+          Удалить
+        </button>
+      </template>
+      
+      <template v-else>
+        <button 
+          v-if="!item.isReserved"
+          class="btn btn-sm btn-primary btn-block"
+          @click="emit('reserve', item)"
+        >
+          Забронировать
+        </button>
+        <button 
+          v-else-if="item.isReservedByMe"
+          class="btn btn-sm btn-secondary btn-block"
+          @click="emit('unreserve', item)"
+        >
+          Отменить бронь
+        </button>
+        <div v-else class="item-reserved">
+          ✓ Забронировано
+        </div>
+      </template>
+    </div>
+  </div>
+</template>
+
+<style scoped>
+.wishlist-item-card {
+  background-color: var(--tg-theme-secondary-bg-color);
+  border-radius: var(--border-radius);
+  padding: var(--spacing-md);
+  margin-bottom: var(--spacing-md);
+}
+
+.item-content {
+  display: flex;
+  gap: var(--spacing-md);
+  margin-bottom: var(--spacing-md);
+}
+
+.item-image {
+  flex-shrink: 0;
+  width: 80px;
+  height: 80px;
+  border-radius: var(--border-radius-sm);
+  overflow: hidden;
+  background-color: var(--tg-theme-bg-color);
+}
+
+.item-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.item-details {
+  flex: 1;
+  min-width: 0;
+}
+
+.item-header {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--spacing-xs);
+  margin-bottom: var(--spacing-xs);
+}
+
+.item-title {
+  font-size: 16px;
+  font-weight: 600;
+  margin: 0;
+  flex: 1;
+}
+
+.item-description {
+  font-size: 14px;
+  color: var(--tg-theme-hint-color);
+  margin-bottom: var(--spacing-sm);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.item-meta {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+  font-size: 14px;
+}
+
+.item-price {
+  font-weight: 600;
+  color: var(--tg-theme-button-color);
+}
+
+.item-link {
+  color: var(--tg-theme-link-color);
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.item-link:hover {
+  text-decoration: underline;
+}
+
+.item-actions {
+  display: flex;
+  gap: var(--spacing-sm);
+  flex-wrap: wrap;
+}
+
+.item-reserved {
+  width: 100%;
+  text-align: center;
+  padding: var(--spacing-sm);
+  background-color: rgba(34, 197, 94, 0.1);
+  color: #22c55e;
+  border-radius: var(--border-radius-sm);
+  font-weight: 500;
+}
+</style>
