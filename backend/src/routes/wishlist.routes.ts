@@ -8,9 +8,6 @@ const itemController = new WishlistItemController()
 
 export const wishlistRoutes = new Hono()
 
-// Публичные роуты (с опциональной авторизацией)
-wishlistRoutes.get('/:slug', optionalAuth, (c) => wishlistController.getWishlistBySlug(c))
-
 // Защищенные роуты (требуют авторизацию)
 wishlistRoutes.get('/my', authenticate, (c) => wishlistController.getMyWishlists(c))
 wishlistRoutes.post('/', authenticate, (c) => wishlistController.createWishlist(c))
@@ -25,3 +22,6 @@ wishlistRoutes.delete('/items/:id', authenticate, (c) => itemController.deleteIt
 // Reservation routes (защищенные)
 wishlistRoutes.post('/items/:id/reserve', authenticate, (c) => itemController.reserveItem(c))
 wishlistRoutes.delete('/items/:id/reserve', authenticate, (c) => itemController.unreserveItem(c))
+
+// Публичные роуты (с опциональной авторизацией)
+wishlistRoutes.get('/:slug', optionalAuth, (c) => wishlistController.getWishlistBySlug(c))
