@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { WishlistItem } from '../../types'
 import { PriorityLabels } from '../../types'
+import { useTelegram } from '../../composables/useTelegram'
 
 defineProps<{
   item: WishlistItem
@@ -13,6 +14,28 @@ const emit = defineEmits<{
   reserve: [item: WishlistItem]
   unreserve: [item: WishlistItem]
 }>()
+
+const { haptic } = useTelegram()
+
+function handleEdit(item: WishlistItem) {
+  haptic.impact('light')
+  emit('edit', item)
+}
+
+function handleDelete(item: WishlistItem) {
+  haptic.notification('warning')
+  emit('delete', item)
+}
+
+function handleReserve(item: WishlistItem) {
+  haptic.notification('success')
+  emit('reserve', item)
+}
+
+function handleUnreserve(item: WishlistItem) {
+  haptic.impact('light')
+  emit('unreserve', item)
+}
 
 // Заглушка для изображения
 const placeholderImage = '/images/empty.webp'
@@ -65,10 +88,10 @@ function handleImageError(event: Event) {
     
     <div class="item-actions">
       <template v-if="isOwner">
-        <button class="btn btn-sm btn-secondary" @click="emit('edit', item)">
+        <button class="btn btn-sm btn-secondary" @click="handleEdit(item)">
           Редактировать
         </button>
-        <button class="btn btn-sm btn-danger" @click="emit('delete', item)">
+        <button class="btn btn-sm btn-danger" @click="handleDelete(item)">
           Удалить
         </button>
       </template>
@@ -77,14 +100,14 @@ function handleImageError(event: Event) {
         <button 
           v-if="!item.isReserved"
           class="btn btn-sm btn-primary btn-block"
-          @click="emit('reserve', item)"
+          @click="handleReserve(item)"
         >
           Забронировать
         </button>
         <button 
           v-else-if="item.isReservedByMe"
           class="btn btn-sm btn-secondary btn-block"
-          @click="emit('unreserve', item)"
+          @click="handleUnreserve(item)"
         >
           Отменить бронь
         </button>
