@@ -3,6 +3,9 @@ import { onMounted } from 'vue';
 import { useRouter, RouterView } from 'vue-router';
 import { useTelegram } from './composables/useTelegram';
 import DevTools from './components/common/DevTools.vue';
+import { useBackButton } from './composables/useBackButton';
+
+useBackButton();
 
 const router = useRouter();
 const { isInTelegram } = useTelegram();
@@ -15,6 +18,14 @@ onMounted(() => {
     const tg = window.Telegram.WebApp;
     tg.ready();
     tg.expand();
+
+    // Отключаем вертикальные свайпы (пункт 3)
+    tg.disableVerticalSwipes();
+
+    // Добавляем класс для стилизации
+    if (isInTelegram.value) {
+      document.body.classList.add('in-telegram');
+    }
 
     // Применяем тему Telegram
     document.documentElement.style.setProperty(
@@ -75,7 +86,7 @@ onMounted(() => {
       <component :is="Component" />
     </keep-alive>
   </RouterView>
-  <DevTools v-if="!isInTelegram"/>
+  <DevTools v-if="!isInTelegram" />
 </template>
 
 <style scoped></style>

@@ -1,30 +1,47 @@
 import { onMounted, onUnmounted } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRouter, useRoute } from 'vue-router'
 import { useTelegram } from './useTelegram'
 
-export function useBackButton(customHandler?: () => void) {
+export function useBackButton(customHandler?: () => void | Promise<void>) {
   const router = useRouter()
+  const route = useRoute()
   const { tg, isInTelegram } = useTelegram()
   
-  const handleBack = () => {
+  const handleBack = async () => {
     if (customHandler) {
-      customHandler()
+      await customHandler()
     } else {
-      router.back()
+      // Если мы на главной - закрываем приложение
+      if (route.name === 'home') {
+        tg.value?.close()
+      } else {
+        router.back()
+      }
     }
   }
   
   onMounted(() => {
     if (isInTelegram.value && tg.value?.BackButton) {
-      tg.value.BackButton.onClick(handleBack)
-      tg.value.BackButton.show()
+      try {
+        tg.value.BackButton.onClick(handleBack)
+        // Показываем кнопку назад только если не на главной
+        if (route.name !== 'home') {
+          tg.value.BackButton.show()
+        }
+      } catch (err) {
+        console.warn('BackButton not available:', err)
+      }
     }
   })
   
   onUnmounted(() => {
     if (isInTelegram.value && tg.value?.BackButton) {
-      tg.value.BackButton.offClick(handleBack)
-      tg.value.BackButton.hide()
+      try {
+        tg.value.BackButton.offClick(handleBack)
+        tg.value.BackButton.hide()
+      } catch (err) {
+        console.warn('BackButton not available:', err)
+      }
     }
   })
   

@@ -1,5 +1,5 @@
-import { createRouter, createWebHistory } from 'vue-router'
-import { useAuthStore } from '../stores/auth'
+import { createRouter, createWebHistory } from 'vue-router';
+import { useAuthStore } from '../stores/auth';
 
 const router = createRouter({
   history: createWebHistory(),
@@ -8,38 +8,48 @@ const router = createRouter({
       path: '/',
       name: 'home',
       component: () => import('../views/HomeView.vue'),
-      meta: { requiresAuth: true }
+      meta: { requiresAuth: true },
     },
     {
       path: '/wishlist/:slug',
       name: 'wishlist-view',
-      component: () => import('../views/wishlist/WishlistView.vue')
+      component: () => import('../views/wishlist/WishlistView.vue'),
     },
     {
       path: '/wishlist/:id/edit',
       name: 'wishlist-edit',
       component: () => import('../views/wishlist/WishlistEdit.vue'),
-      meta: { requiresAuth: true }
+      meta: { requiresAuth: true },
     },
     {
       path: '/login',
       name: 'login',
-      component: () => import('../views/LoginView.vue')
-    }
-  ]
-})
+      component: () => import('../views/LoginView.vue'),
+    },
+    // Catch-all route - редирект на главную вместо 404
+    {
+      path: '/:pathMatch(.*)*',
+      redirect: '/',
+    },
+  ],
+});
 
 // Navigation guard
-router.beforeEach((to, _, next) => {
-  const authStore = useAuthStore()
+router.beforeEach(async (to, _, next) => {
+  const authStore = useAuthStore();
+
+  // Если есть токен но нет пользователя - загружаем
+  if (authStore.token && !authStore.user) {
+    await authStore.fetchUser();
+  }
 
   if (to.meta.requiresAuth && !authStore.isAuthenticated) {
-    next({ name: 'login', query: { redirect: to.fullPath } })
+    next({ name: 'login', query: { redirect: to.fullPath } });
   } else if (to.name === 'login' && authStore.isAuthenticated) {
-    next({ name: 'home' })
+    next({ name: 'home' });
   } else {
-    next()
+    next();
   }
-})
+});
 
-export default router
+export default router;

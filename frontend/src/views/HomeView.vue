@@ -1,15 +1,15 @@
 <script setup lang="ts">
-import { ref, computed, onMounted, watch } from 'vue';
+import { ref, computed, onMounted, onActivated } from 'vue';
 import { useRouter } from 'vue-router';
 import { useWishlistStore } from '../stores/wishlist';
-import { useTelegram } from '../composables/useTelegram'
+import { useTelegram } from '../composables/useTelegram';
 import AppHeader from '../components/common/AppHeader.vue';
 import LoadingSpinner from '../components/common/LoadingSpinner.vue';
 import EmptyState from '../components/common/EmptyState.vue';
 
 const router = useRouter();
 const wishlistStore = useWishlistStore();
-const { haptic } = useTelegram()
+const { haptic } = useTelegram();
 
 const wishlists = computed(() => wishlistStore.wishlists);
 const showCreateModal = ref(false);
@@ -23,32 +23,39 @@ onMounted(() => {
   wishlistStore.fetchMyWishlists();
 });
 
+// Обновляем список при возвращении на страницу
+onActivated(() => {
+  wishlistStore.refreshWishlists();
+});
+
 async function handleCreate() {
   const wishlist = await wishlistStore.createWishlist(newWishlist.value);
 
   if (wishlist) {
     showCreateModal.value = false;
     newWishlist.value = { title: '', description: '' };
-    haptic.notification('success')
+    haptic.notification('success');
     router.push(`/wishlist/${wishlist.slug}`);
   } else {
-    haptic.notification('error')
+    haptic.notification('error');
   }
 }
 
 function handleShowModal() {
-  haptic.impact('light')
-  showCreateModal.value = true
+  haptic.impact('light');
+  showCreateModal.value = true;
 }
 
 function handleCloseModal() {
-  haptic.impact('light')
-  showCreateModal.value = false
-  newWishlist.value = { title: '', description: '' }
+  haptic.impact('light');
+  showCreateModal.value = false;
+  newWishlist.value = { title: '', description: '' };
 }
 
 function openWishlist(slug: string) {
-  haptic.impact('light')
+  haptic.impact('light');
+  // Очищаем текущий вишлист перед переходом
+  wishlistStore.clearCurrentWishlist();
   router.push(`/wishlist/${slug}`);
 }
 

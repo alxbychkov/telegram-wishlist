@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue';
+import { ref, computed, onMounted, onBeforeUnmount, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useWishlistStore } from '../../stores/wishlist';
 import { wishlistApi } from '../../api/wishlist.api';
@@ -21,7 +21,7 @@ const { haptic, showConfirm, showAlert } = useTelegram();
 // BackButton для навигации назад
 useBackButton();
 
-const slug = route.params.slug as string;
+const slug = computed(() => route.params.slug as string);
 const wishlist = computed(() => wishlistStore.currentWishlist);
 const isOwner = computed(() => wishlist.value?.isOwner || false);
 
@@ -29,8 +29,25 @@ const showItemModal = ref(false);
 const editingItem = ref<WishlistItem | null>(null);
 const itemLoading = ref(false);
 
+// Следим за изменением slug и перезагружаем данные
+watch(
+  slug,
+  async (newSlug) => {
+    if (newSlug) {
+      await wishlistStore.fetchWishlistBySlug(newSlug, true);
+    }
+  },
+  { immediate: true }
+);
+
 onMounted(async () => {
-  await wishlistStore.fetchWishlistBySlug(slug);
+  // Принудительно загружаем вишлист
+  await wishlistStore.fetchWishlistBySlug(slug.value, true);
+});
+
+onBeforeUnmount(() => {
+  // Очищаем при уходе со страницы
+  wishlistStore.clearCurrentWishlist();
 });
 
 async function handleAddItem() {
@@ -52,7 +69,7 @@ async function handleDeleteItem(item: WishlistItem) {
 
     try {
       await wishlistApi.deleteItem(item.id);
-      await wishlistStore.fetchWishlistBySlug(slug);
+      await wishlistStore.fetchWishlistBySlug(slug.value, true);
       haptic.notification('success');
       await showAlert('Подарок удален');
     } catch (err) {
@@ -73,7 +90,7 @@ async function handleSubmitItem(data: any) {
     } else {
       await wishlistApi.createItem(wishlist.value!.id, data);
     }
-    await wishlistStore.fetchWishlistBySlug(slug);
+    await wishlistStore.fetchWishlistBySlug(slug.value, true);
     showItemModal.value = false;
     editingItem.value = null;
     haptic.notification('success');
@@ -88,7 +105,7 @@ async function handleSubmitItem(data: any) {
 async function handleReserveItem(item: WishlistItem) {
   try {
     await wishlistApi.reserveItem(item.id);
-    await wishlistStore.fetchWishlistBySlug(slug);
+    await wishlistStore.fetchWishlistBySlug(slug.value, true);
   } catch (err) {
     console.error('Reserve item error:', err);
     haptic.notification('error');
@@ -99,7 +116,7 @@ async function handleReserveItem(item: WishlistItem) {
 async function handleUnreserveItem(item: WishlistItem) {
   try {
     await wishlistApi.unreserveItem(item.id);
-    await wishlistStore.fetchWishlistBySlug(slug);
+    await wishlistStore.fetchWishlistBySlug(slug.value, true);
   } catch (err) {
     console.error('Unreserve item error:', err);
     haptic.notification('error');

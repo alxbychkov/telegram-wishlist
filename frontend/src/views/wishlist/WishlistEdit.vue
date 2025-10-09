@@ -2,6 +2,7 @@
 import { ref, computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useWishlistStore } from '../../stores/wishlist'
+import { useTelegram } from '../../composables/useTelegram'
 import AppHeader from '../../components/common/AppHeader.vue'
 import LoadingSpinner from '../../components/common/LoadingSpinner.vue'
 import type { UpdateWishlistDto } from '../../types'
@@ -9,6 +10,7 @@ import type { UpdateWishlistDto } from '../../types'
 const route = useRoute()
 const router = useRouter()
 const wishlistStore = useWishlistStore()
+const { showConfirm, showAlert, haptic } = useTelegram()
 
 const wishlistId = route.params.id as string
 const wishlist = computed(() => wishlistStore.currentWishlist)
@@ -19,7 +21,6 @@ const formData = ref<UpdateWishlistDto>({
   isPublic: true
 })
 
-const deleteConfirm = ref(false)
 const loading = ref(false)
 
 onMounted(async () => {
@@ -41,31 +42,35 @@ async function handleSubmit() {
   loading.value = true
   try {
     await wishlistStore.updateWishlist(wishlistId, formData.value)
+    haptic.notification('success')
     router.push(`/wishlist/${wishlist.value!.slug}`)
   } catch (err) {
     console.error('Update wishlist error:', err)
+    haptic.notification('error')
   } finally {
     loading.value = false
   }
 }
 
 async function handleDelete() {
-  if (!deleteConfirm.value) {
-    deleteConfirm.value = true
-    setTimeout(() => {
-      deleteConfirm.value = false
-    }, 3000)
-    return
-  }
+  const confirmed = await showConfirm('Удалить вишлист навсегда? Это действие нельзя отменить.')
+  
+  if (!confirmed) return
 
   loading.value = true
   try {
     const success = await wishlistStore.deleteWishlist(wishlistId)
     if (success) {
+      haptic.notification('success')
+      await showAlert('Вишлист удален')
+      // Обновляем список и переходим на главную
+      await wishlistStore.refreshWishlists()
       router.push('/')
     }
   } catch (err) {
     console.error('Delete wishlist error:', err)
+    haptic.notification('error')
+    await showAlert('Ошибка при удалении')
   } finally {
     loading.value = false
   }
@@ -135,7 +140,7 @@ async function handleDelete() {
             :disabled="loading"
             @click="handleDelete"
           >
-            {{ deleteConfirm ? 'Точно удалить?' : 'Удалить вишлист' }}
+            Удалить вишлист
           </button>
         </div>
       </form>
