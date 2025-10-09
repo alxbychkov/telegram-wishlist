@@ -13,13 +13,22 @@ const emit = defineEmits<{
   reserve: [item: WishlistItem]
   unreserve: [item: WishlistItem]
 }>()
+
+// Заглушка для изображения
+const placeholderImage = '/images/empty.webp'
+
+// Обработчик ошибки загрузки изображения
+function handleImageError(event: Event) {
+  const target = event.target as HTMLImageElement
+  target.src = placeholderImage
+}
 </script>
 
 <template>
   <div class="wishlist-item-card">
     <div class="item-content">
-      <div class="item-image" v-if="item.imageUrl">
-        <img :src="item.imageUrl" :alt="item.title" />
+      <div class="item-image">
+        <img :src="item.imageUrl || placeholderImage" :alt="item.title" @error="handleImageError" />
       </div>
       
       <div class="item-details">

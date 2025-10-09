@@ -29,18 +29,11 @@ async function handleLogin() {
     if (success) {
       router.push('/');
     }
-  } else if (import.meta.env.MODE === 'development') {
+  } else {
     // Mock данные для разработки
     console.warn(
       'Telegram WebApp not available. Using mock data for development.'
     );
-    const mockInitData = ''; // Замените на реальные mock-данные
-    const success = await authStore.login(mockInitData);
-
-    if (success) {
-      router.push('/');
-    }
-  } else {
     authStore.error = 'Приложение должно быть открыто через Telegram';
   }
 }

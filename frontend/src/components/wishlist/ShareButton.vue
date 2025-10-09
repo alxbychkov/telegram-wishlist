@@ -1,17 +1,21 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
 
 const props = defineProps<{
   slug: string
 }>()
 
 const copied = ref(false)
+const botUsername = import.meta.env.VITE_BOT_USERNAME
 
-const shareUrl = `${window.location.origin}/wishlist/${props.slug}`
+// Telegram Mini App ссылка
+const telegramAppUrl = computed(() => 
+  `https://t.me/${botUsername}/?startapp=${props.slug}`
+)
 
 async function copyLink() {
   try {
-    await navigator.clipboard.writeText(shareUrl)
+    await navigator.clipboard.writeText(telegramAppUrl.value)
     copied.value = true
     setTimeout(() => {
       copied.value = false
@@ -22,8 +26,8 @@ async function copyLink() {
 }
 
 function shareViaTelegram() {
-  const text = `Мой вишлист 🎁`
-  const url = `https://t.me/share/url?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(text)}`
+  const text = `Посмотри мой вишлист 🎁`
+  const url = `https://t.me/share/url?url=${encodeURIComponent(telegramAppUrl.value)}&text=${encodeURIComponent(text)}`
   window.open(url, '_blank')
 }
 </script>
