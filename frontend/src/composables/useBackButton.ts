@@ -10,9 +10,7 @@ export function useBackButton(customHandler?: () => void | Promise<void>) {
     if (customHandler) {
       await customHandler()
     } else {
-      if (route.name === 'home') {
-        telegram.close()
-      } else {
+      if (route.name !== 'home') {
         router.back()
       }
     }
@@ -23,6 +21,8 @@ export function useBackButton(customHandler?: () => void | Promise<void>) {
       telegram.onBackButtonClick(handleBack)
       if (route.name !== 'home') {
         telegram.showBackButton()
+      } else {
+        telegram.hideBackButton()
       }
     }
   })
