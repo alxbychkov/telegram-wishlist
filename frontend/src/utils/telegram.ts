@@ -23,6 +23,7 @@ class TelegramWebAppService {
         this.tg.ready()
         this.tg.expand()
         this.tg.disableVerticalSwipes()
+        this.tg.requestFullscreen()
       } catch (err) {
         console.warn('Telegram WebApp init error:', err)
       }
