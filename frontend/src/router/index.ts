@@ -1,5 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router';
 import { useAuthStore } from '../stores/auth';
+import { telegram } from '../utils/telegram';
 
 const router = createRouter({
   history: createWebHistory(),
@@ -34,6 +35,27 @@ const router = createRouter({
   ],
 });
 
+// BackButton handler
+let backButtonHandler: (() => void) | null = null
+
+const setupBackButton = () => {
+  if (backButtonHandler) {
+    telegram.offBackButtonClick(backButtonHandler)
+  }
+
+  backButtonHandler = () => {
+    const currentRoute = router.currentRoute.value
+    
+    if (currentRoute.name === 'home' || currentRoute.name === 'login') {
+      telegram.close()
+    } else {
+      router.back()
+    }
+  }
+
+  telegram.onBackButtonClick(backButtonHandler)
+}
+
 // Navigation guard
 router.beforeEach(async (to, _, next) => {
   const authStore = useAuthStore();
@@ -51,5 +73,19 @@ router.beforeEach(async (to, _, next) => {
     next();
   }
 });
+
+// После каждой навигации управляем BackButton
+router.afterEach((to) => {
+  if (telegram.isInTelegram) {
+    setupBackButton()
+    
+    // Показываем/скрываем BackButton в зависимости от страницы
+    if (to.name === 'home' || to.name === 'login') {
+      telegram.hideBackButton()
+    } else {
+      telegram.showBackButton()
+    }
+  }
+})
 
 export default router;

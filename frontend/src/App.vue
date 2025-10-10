@@ -3,9 +3,6 @@ import { onMounted } from 'vue';
 import { useRouter, RouterView } from 'vue-router';
 import { telegram } from './utils/telegram';
 import DevTools from './components/common/DevTools.vue';
-import { useBackButton } from './composables/useBackButton';
-
-useBackButton();
 
 const router = useRouter();
 
