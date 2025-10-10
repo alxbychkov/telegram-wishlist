@@ -15,25 +15,25 @@ const emit = defineEmits<{
   unreserve: [item: WishlistItem]
 }>()
 
-const { haptic } = useTelegram()
+const { impact, notification } = useTelegram()
 
 function handleEdit(item: WishlistItem) {
-  haptic.impact('light')
+  impact('light')
   emit('edit', item)
 }
 
 function handleDelete(item: WishlistItem) {
-  haptic.notification('warning')
+  notification('warning')
   emit('delete', item)
 }
 
 function handleReserve(item: WishlistItem) {
-  haptic.notification('success')
+  notification('success')
   emit('reserve', item)
 }
 
 function handleUnreserve(item: WishlistItem) {
-  haptic.impact('light')
+  impact('light')
   emit('unreserve', item)
 }
 
@@ -58,8 +58,8 @@ function handleImageError(event: Event) {
         <div class="item-header">
           <h3 class="item-title">{{ item.title }}</h3>
           <span 
-            v-if="item.priority > 0" 
-            :class="['priority-badge', `priority-${item.priority === 2 ? 'high' : 'medium'}`]"
+            v-if="item.priority >= 0" 
+            :class="['priority-badge', `priority-${item.priority === 2 ? 'high' : item.priority ? 'medium' : 'low'}`]"
           >
             {{ PriorityLabels[item.priority] }}
           </span>

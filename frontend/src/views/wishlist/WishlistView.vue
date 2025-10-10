@@ -4,7 +4,6 @@ import { useRoute, useRouter } from 'vue-router';
 import { useWishlistStore } from '../../stores/wishlist';
 import { wishlistApi } from '../../api/wishlist.api';
 import { useTelegram } from '../../composables/useTelegram';
-import { useBackButton } from '../../composables/useBackButton';
 import AppHeader from '../../components/common/AppHeader.vue';
 import LoadingSpinner from '../../components/common/LoadingSpinner.vue';
 import EmptyState from '../../components/common/EmptyState.vue';
@@ -16,10 +15,7 @@ import type { WishlistItem } from '../../types';
 const route = useRoute();
 const router = useRouter();
 const wishlistStore = useWishlistStore();
-const { haptic, showConfirm, showAlert } = useTelegram();
-
-// BackButton для навигации назад
-useBackButton();
+const { impact, notification, showConfirm, showAlert } = useTelegram();
 
 const slug = computed(() => route.params.slug as string);
 const wishlist = computed(() => wishlistStore.currentWishlist);
@@ -51,7 +47,7 @@ onBeforeUnmount(() => {
 });
 
 async function handleAddItem() {
-  haptic.impact('light');
+  impact('light');
   editingItem.value = null;
   showItemModal.value = true;
 }
@@ -70,11 +66,11 @@ async function handleDeleteItem(item: WishlistItem) {
     try {
       await wishlistApi.deleteItem(item.id);
       await wishlistStore.fetchWishlistBySlug(slug.value, true);
-      haptic.notification('success');
+      notification('success');
       await showAlert('Подарок удален');
     } catch (err) {
       console.error('Delete item error:', err);
-      haptic.notification('error');
+      notification('error');
       await showAlert('Ошибка при удалении');
     } finally {
       itemLoading.value = false;
@@ -93,10 +89,10 @@ async function handleSubmitItem(data: any) {
     await wishlistStore.fetchWishlistBySlug(slug.value, true);
     showItemModal.value = false;
     editingItem.value = null;
-    haptic.notification('success');
+    notification('success');
   } catch (err) {
     console.error('Submit item error:', err);
-    haptic.notification('error');
+    notification('error');
   } finally {
     itemLoading.value = false;
   }
@@ -108,7 +104,7 @@ async function handleReserveItem(item: WishlistItem) {
     await wishlistStore.fetchWishlistBySlug(slug.value, true);
   } catch (err) {
     console.error('Reserve item error:', err);
-    haptic.notification('error');
+    notification('error');
     await showAlert('Ошибка при бронировании');
   }
 }
@@ -119,13 +115,13 @@ async function handleUnreserveItem(item: WishlistItem) {
     await wishlistStore.fetchWishlistBySlug(slug.value, true);
   } catch (err) {
     console.error('Unreserve item error:', err);
-    haptic.notification('error');
+    notification('error');
     await showAlert('Ошибка при отмене бронирования');
   }
 }
 
 function handleEditWishlist() {
-  haptic.impact('light');
+  impact('light');
   router.push(`/wishlist/${wishlist.value!.id}/edit`);
 }
 </script>

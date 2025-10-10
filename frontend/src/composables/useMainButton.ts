@@ -1,5 +1,5 @@
 import { ref, watch, onUnmounted } from 'vue'
-import { useTelegram } from './useTelegram'
+import { telegram } from '../utils/telegram'
 
 export function useMainButton(options: {
   text: string
@@ -7,107 +7,75 @@ export function useMainButton(options: {
   enabled?: boolean
   visible?: boolean
 }) {
-  const { tg, isInTelegram } = useTelegram()
   const isLoading = ref(false)
-  
-  const mainButton = tg.value?.MainButton
   
   const handleClick = async () => {
     if (isLoading.value) return
     
     isLoading.value = true
-    if (mainButton && isInTelegram.value) {
-      try {
-        mainButton.showProgress()
-        mainButton.disable()
-      } catch (err) {
-        console.warn('MainButton progress not available:', err)
-      }
+    if (telegram.isInTelegram) {
+      telegram.showMainButtonProgress()
+      telegram.disableMainButton()
     }
     
     try {
       await options.onClick()
     } finally {
       isLoading.value = false
-      if (mainButton && isInTelegram.value) {
-        try {
-          mainButton.hideProgress()
-          if (options.enabled !== false) {
-            mainButton.enable()
-          }
-        } catch (err) {
-          console.warn('MainButton not available:', err)
+      if (telegram.isInTelegram) {
+        telegram.hideMainButtonProgress()
+        if (options.enabled !== false) {
+          telegram.enableMainButton()
         }
       }
     }
   }
   
-  if (mainButton && isInTelegram.value) {
-    try {
-      mainButton.setText(options.text)
-      mainButton.onClick(handleClick)
-      
-      if (options.visible !== false) {
-        mainButton.show()
-      }
-      
-      if (options.enabled === false) {
-        mainButton.disable()
-      } else {
-        mainButton.enable()
-      }
-    } catch (err) {
-      console.warn('MainButton setup failed:', err)
+  if (telegram.isInTelegram) {
+    telegram.setMainButtonText(options.text)
+    telegram.onMainButtonClick(handleClick)
+    
+    if (options.visible !== false) {
+      telegram.showMainButton()
+    }
+    
+    if (options.enabled === false) {
+      telegram.disableMainButton()
+    } else {
+      telegram.enableMainButton()
     }
   }
   
-  // Watch для изменений
   watch(() => options.text, (newText) => {
-    if (mainButton && isInTelegram.value) {
-      try {
-        mainButton.setText(newText)
-      } catch (err) {
-        console.warn('MainButton setText failed:', err)
-      }
+    if (telegram.isInTelegram) {
+      telegram.setMainButtonText(newText)
     }
   })
   
   watch(() => options.enabled, (enabled) => {
-    if (mainButton && isInTelegram.value) {
-      try {
-        if (enabled === false) {
-          mainButton.disable()
-        } else {
-          mainButton.enable()
-        }
-      } catch (err) {
-        console.warn('MainButton enable/disable failed:', err)
+    if (telegram.isInTelegram) {
+      if (enabled === false) {
+        telegram.disableMainButton()
+      } else {
+        telegram.enableMainButton()
       }
     }
   })
   
   watch(() => options.visible, (visible) => {
-    if (mainButton && isInTelegram.value) {
-      try {
-        if (visible === false) {
-          mainButton.hide()
-        } else {
-          mainButton.show()
-        }
-      } catch (err) {
-        console.warn('MainButton show/hide failed:', err)
+    if (telegram.isInTelegram) {
+      if (visible === false) {
+        telegram.hideMainButton()
+      } else {
+        telegram.showMainButton()
       }
     }
   })
   
   onUnmounted(() => {
-    if (mainButton && isInTelegram.value) {
-      try {
-        mainButton.offClick(handleClick)
-        mainButton.hide()
-      } catch (err) {
-        console.warn('MainButton cleanup failed:', err)
-      }
+    if (telegram.isInTelegram) {
+      telegram.offMainButtonClick(handleClick)
+      telegram.hideMainButton()
     }
   })
   

@@ -5,14 +5,16 @@ import { useRouter } from 'vue-router';
 import {
   getMockInitData,
   switchMockUser,
-  isTelegramWebApp,
-  MOCK_USERS,
+  getCurrentMockUser,
 } from '../../utils/telegram-mock';
+import { telegram } from '../../utils/telegram';
 
 const router = useRouter();
 const authStore = useAuthStore();
-const showDevTools = ref(!isTelegramWebApp());
-const currentMockUser = ref(MOCK_USERS[0]);
+const showDevTools = ref(!telegram.isInTelegram);
+const currentMockUser = ref<ReturnType<typeof getCurrentMockUser> | undefined>(
+  getCurrentMockUser()
+);
 
 const isDev = computed(() => import.meta.env.DEV);
 
@@ -21,13 +23,21 @@ async function handleMockLogin() {
   const success = await authStore.login(initData);
 
   if (success) {
-    showDevTools.value = false
+    console.log('✅ Mock login successful');
+    showDevTools.value = false;
     router.push('/');
   }
 }
 
 function handleSwitchUser() {
   currentMockUser.value = switchMockUser();
+  console.log('🔄 Switched to:', currentMockUser.value);
+}
+
+function handleLogout() {
+  authStore.logout();
+  router.push('/');
+  console.log('👋 Logged out');
 }
 </script>
 
@@ -42,11 +52,11 @@ function handleSwitchUser() {
       <div class="dev-tools-status">
         <span class="dev-tools-label">Режим:</span>
         <span class="dev-tools-value">{{
-          isTelegramWebApp() ? 'Telegram WebApp' : 'Mock Mode'
+          telegram.isInTelegram ? 'Telegram WebApp' : 'Mock Mode'
         }}</span>
       </div>
 
-      <div v-if="!isTelegramWebApp()" class="dev-tools-actions">
+      <div v-if="!telegram.isInTelegram" class="dev-tools-actions">
         <div class="dev-tools-user">
           <span class="dev-tools-label">Пользователь:</span>
           <span class="dev-tools-value"
@@ -55,24 +65,28 @@ function handleSwitchUser() {
           >
         </div>
 
-        <button class="btn btn-sm btn-secondary" @click="handleSwitchUser">
-          Сменить пользователя
-        </button>
-
         <button
-          class="btn btn-sm btn-primary"
-          @click="handleMockLogin"
-          :disabled="authStore.isLoading"
+          class="btn btn-sm btn-secondary"
+          @click="handleSwitchUser"
+          style="display: none"
         >
-          Mock Login
+          Сменить пользователя
         </button>
 
         <button
           v-if="authStore.isAuthenticated"
           class="btn btn-sm btn-danger"
-          @click="authStore.logout"
+          @click="handleLogout"
         >
           Logout
+        </button>
+        <button
+          v-else
+          class="btn btn-sm btn-primary"
+          @click="handleMockLogin"
+          :disabled="authStore.isLoading"
+        >
+          Mock Login
         </button>
       </div>
     </div>
@@ -132,6 +146,9 @@ function handleSwitchUser() {
   padding: var(--spacing-md);
 }
 
+.dev-tools-status {
+  display: none;
+}
 .dev-tools-status,
 .dev-tools-user {
   margin-bottom: var(--spacing-sm);
@@ -151,7 +168,6 @@ function handleSwitchUser() {
   display: flex;
   flex-direction: column;
   gap: var(--spacing-sm);
-  margin-top: var(--spacing-md);
 }
 
 .dev-tools-show-btn {
@@ -161,9 +177,10 @@ function handleSwitchUser() {
   width: 48px;
   height: 48px;
   border-radius: 50%;
-  background-color: rgba(0, 0, 0, 0.8);
+  background-color: rgba(0, 0, 0, 0.3);
   border: none;
   font-size: 24px;
+  line-height: 1;
   cursor: pointer;
   box-shadow: var(--shadow-lg);
   z-index: 9999;

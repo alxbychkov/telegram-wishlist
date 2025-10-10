@@ -2,6 +2,7 @@
 import { onMounted } from 'vue';
 import { useRouter } from 'vue-router';
 import { useAuthStore } from '../stores/auth';
+import { telegram } from '../utils/telegram';
 
 const router = useRouter();
 const authStore = useAuthStore();
@@ -17,24 +18,28 @@ onMounted(async () => {
 });
 
 async function handleLogin() {
-  // В production здесь будет initData из Telegram WebApp
-  // Для разработки можем использовать mock данные
+  let initData: string | null = null;
 
-  // @ts-ignore - Telegram WebApp API
-  if (window.Telegram?.WebApp?.initData) {
-    // @ts-ignore
-    const initData = window.Telegram.WebApp.initData;
-    const success = await authStore.login(initData);
-
-    if (success) {
-      router.push('/');
-    }
+  if (telegram.isInTelegram) {
+    initData = telegram.initData;
   } else {
-    // Mock данные для разработки
     console.warn(
       'Telegram WebApp not available. Using mock data for development.'
     );
+  }
+
+  if (!initData) {
     authStore.error = 'Приложение должно быть открыто через Telegram';
+    return;
+  }
+
+  const success = await authStore.login(initData);
+
+  if (success) {
+    telegram.impactOccurred();
+    router.push('/');
+  } else {
+    telegram.notificationOccurred('error');
   }
 }
 </script>

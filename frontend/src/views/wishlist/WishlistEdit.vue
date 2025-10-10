@@ -10,7 +10,7 @@ import type { UpdateWishlistDto } from '../../types'
 const route = useRoute()
 const router = useRouter()
 const wishlistStore = useWishlistStore()
-const { showConfirm, showAlert, haptic } = useTelegram()
+const { showConfirm, showAlert, notification } = useTelegram()
 
 const wishlistId = route.params.id as string
 const wishlist = computed(() => wishlistStore.currentWishlist)
@@ -42,11 +42,11 @@ async function handleSubmit() {
   loading.value = true
   try {
     await wishlistStore.updateWishlist(wishlistId, formData.value)
-    haptic.notification('success')
+    notification('success')
     router.push(`/wishlist/${wishlist.value!.slug}`)
   } catch (err) {
     console.error('Update wishlist error:', err)
-    haptic.notification('error')
+    notification('error')
   } finally {
     loading.value = false
   }
@@ -61,7 +61,7 @@ async function handleDelete() {
   try {
     const success = await wishlistStore.deleteWishlist(wishlistId)
     if (success) {
-      haptic.notification('success')
+      notification('success')
       await showAlert('Вишлист удален')
       // Обновляем список и переходим на главную
       await wishlistStore.refreshWishlists()
@@ -69,7 +69,7 @@ async function handleDelete() {
     }
   } catch (err) {
     console.error('Delete wishlist error:', err)
-    haptic.notification('error')
+    notification('error')
     await showAlert('Ошибка при удалении')
   } finally {
     loading.value = false

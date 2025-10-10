@@ -9,7 +9,7 @@ import EmptyState from '../components/common/EmptyState.vue';
 
 const router = useRouter();
 const wishlistStore = useWishlistStore();
-const { haptic } = useTelegram();
+const { impact, notification } = useTelegram()
 
 const wishlists = computed(() => wishlistStore.wishlists);
 const showCreateModal = ref(false);
@@ -34,26 +34,26 @@ async function handleCreate() {
   if (wishlist) {
     showCreateModal.value = false;
     newWishlist.value = { title: '', description: '' };
-    haptic.notification('success');
+    notification('success');
     router.push(`/wishlist/${wishlist.slug}`);
   } else {
-    haptic.notification('error');
+    notification('error');
   }
 }
 
 function handleShowModal() {
-  haptic.impact('light');
+  impact('light');
   showCreateModal.value = true;
 }
 
 function handleCloseModal() {
-  haptic.impact('light');
+  impact('light');
   showCreateModal.value = false;
   newWishlist.value = { title: '', description: '' };
 }
 
 function openWishlist(slug: string) {
-  haptic.impact('light');
+  impact('light');
   // Очищаем текущий вишлист перед переходом
   wishlistStore.clearCurrentWishlist();
   router.push(`/wishlist/${slug}`);
