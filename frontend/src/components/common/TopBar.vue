@@ -27,10 +27,6 @@ defineProps<{
   pointer-events: none;
 }
 
-.in-telegram .top-bar {
-  padding-top: calc(env(safe-area-inset-top, 0) + 48px);
-}
-
 .app-logo {
   text-align: center;
   font-size: 18px;

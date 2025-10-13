@@ -415,10 +415,6 @@ a:hover {
   padding: var(--spacing-md);
 }
 
-.in-telegram .page-header {
-  padding-top: calc(var(--spacing-lg) + 48px);
-}
-
 .page-title {
   font-size: 28px;
   font-weight: 700;

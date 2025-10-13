@@ -254,9 +254,9 @@ function handleEditWishlist() {
 }
 
 .btn-icon {
-  width: 44px;
-  height: 44px;
-  padding: 0;
+  width: 35px;
+  height: 35px;
+  padding: 5px;
   font-size: 20px;
   flex-shrink: 0;
   margin-left: auto;
