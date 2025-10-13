@@ -3,7 +3,6 @@ import { ref, computed, onMounted, onActivated } from 'vue';
 import { useRouter } from 'vue-router';
 import { useWishlistStore } from '../stores/wishlist';
 import { useTelegram } from '../composables/useTelegram';
-import TopBar from '../components/common/TopBar.vue';
 import LoadingSpinner from '../components/common/LoadingSpinner.vue';
 import EmptyState from '../components/common/EmptyState.vue';
 
