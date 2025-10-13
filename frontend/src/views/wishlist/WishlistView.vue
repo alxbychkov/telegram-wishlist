@@ -4,7 +4,6 @@ import { useRoute, useRouter } from 'vue-router';
 import { useWishlistStore } from '../../stores/wishlist';
 import { wishlistApi } from '../../api/wishlist.api';
 import { useTelegram } from '../../composables/useTelegram';
-import AppHeader from '../../components/common/AppHeader.vue';
 import LoadingSpinner from '../../components/common/LoadingSpinner.vue';
 import EmptyState from '../../components/common/EmptyState.vue';
 import WishlistItemCard from '../../components/wishlist/WishlistItemCard.vue';
@@ -127,38 +126,40 @@ function handleEditWishlist() {
 </script>
 
 <template>
-  <div>
-    <AppHeader :title="wishlist?.title || 'Вишлист'">
-      <template #actions>
-        <button
-          v-if="isOwner"
-          class="btn btn-secondary btn-sm"
-          @click="handleEditWishlist"
-        >
-          Настройки
-        </button>
-      </template>
-    </AppHeader>
+  <div class="page">
+    <div class="page-header">
+      <h1 class="page-title">{{ wishlist?.title || 'Вишлист' }}</h1>
+    </div>
 
-    <div class="container">
+    <div class="page-content">
       <LoadingSpinner v-if="wishlistStore.isLoading && !wishlist" />
 
       <template v-else-if="wishlist">
-        <div class="wishlist-info">
-          <div class="wishlist-owner">
-            {{
-              wishlist.user?.firstName || wishlist.user?.username || 'Аноним'
-            }}
+        <div class="wishlist-header">
+          <div class="wishlist-info-card">
+            <div class="wishlist-owner">
+              {{
+                wishlist.user?.firstName || wishlist.user?.username || 'Аноним'
+              }}
+            </div>
+
+            <p v-if="wishlist.description" class="wishlist-description">
+              {{ wishlist.description }}
+            </p>
           </div>
 
-          <p v-if="wishlist.description" class="wishlist-description">
-            {{ wishlist.description }}
-          </p>
+          <div class="wishlist-actions">
+            <ShareButton v-if="isOwner" :slug="wishlist.slug" />
+            <button
+              v-if="isOwner"
+              class="btn btn-secondary btn-icon"
+              @click="handleEditWishlist"
+              title="Настройки"
+            >
+              ⚙️
+            </button>
+          </div>
 
-          <ShareButton v-if="isOwner" :slug="wishlist.slug" />
-        </div>
-
-        <div class="wishlist-actions">
           <button
             v-if="isOwner"
             class="btn btn-primary btn-block"
@@ -212,7 +213,7 @@ function handleEditWishlist() {
           заново
         </template>
         <template #action>
-          <button class="btn btn-primary" @click="router.push('/')">
+          <button class="btn btn-primary" @click="router.push('/home')">
             На главную
           </button>
         </template>
@@ -222,27 +223,43 @@ function handleEditWishlist() {
 </template>
 
 <style scoped>
-.wishlist-info {
-  background-color: var(--tg-theme-secondary-bg-color);
-  border-radius: var(--border-radius);
-  padding: var(--spacing-lg);
+.wishlist-header {
   margin-bottom: var(--spacing-lg);
 }
 
+.wishlist-info-card {
+  background-color: var(--tg-theme-secondary-bg-color);
+  border-radius: var(--border-radius);
+  padding: var(--spacing-md);
+  margin-bottom: var(--spacing-md);
+}
+
 .wishlist-owner {
-  font-size: 14px;
+  font-size: 13px;
   color: var(--tg-theme-hint-color);
-  margin-bottom: var(--spacing-sm);
+  margin-bottom: var(--spacing-xs);
 }
 
 .wishlist-description {
   color: var(--tg-theme-text-color);
-  margin-bottom: var(--spacing-md);
   line-height: 1.5;
+  margin: 0;
 }
 
 .wishlist-actions {
-  margin-bottom: var(--spacing-lg);
+  display: flex;
+  gap: var(--spacing-sm);
+  margin-bottom: var(--spacing-md);
+  align-items: center;
+}
+
+.btn-icon {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  font-size: 20px;
+  flex-shrink: 0;
+  margin-left: auto;
 }
 
 .wishlist-items {

@@ -25,7 +25,7 @@ function handleLogout() {
     <div class="page-content">
       <div class="profile-card">
         <div class="profile-avatar">
-          <img v-if="user?.photoUrl" :src="user.photoUrl" alt="avatar" />
+          <img v-if="user?.photoUrl" :src="user?.photoUrl" alt="avatar" />
           <span v-else class="profile-avatar-icon">👤</span>
         </div>
         <div class="profile-info">
@@ -88,6 +88,14 @@ function handleLogout() {
   align-items: center;
   justify-content: center;
   margin-bottom: var(--spacing-md);
+  overflow: hidden;
+  padding: 2px;
+}
+
+.profile-avatar img {
+  border-radius: 50%;
+  width: 100%;
+  height: auto;
 }
 
 .profile-avatar-icon {

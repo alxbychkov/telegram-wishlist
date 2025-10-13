@@ -42,30 +42,43 @@ function navigateTo(path: string) {
 </script>
 
 <template>
-  <nav class="bottom-nav">
-    <button
-      v-for="item in navItems"
-      :key="item.name"
-      :class="['nav-item', { active: currentRoute === item.name }]"
-      @click="navigateTo(item.path)"
-    >
-      <span class="nav-icon">{{ item.icon }}</span>
-      <span class="nav-label">{{ item.label }}</span>
-    </button>
-  </nav>
+  <div class="bottom-nav-wrapper">
+    <nav class="bottom-nav">
+      <button
+        v-for="item in navItems"
+        :key="item.name"
+        :class="['nav-item', { active: currentRoute === item.name }]"
+        @click="navigateTo(item.path)"
+        vHaptic
+      >
+        <span class="nav-icon">{{ item.icon }}</span>
+        <span class="nav-label">{{ item.label }}</span>
+      </button>
+    </nav>
+  </div>
 </template>
 
 <style scoped>
-.bottom-nav {
+.bottom-nav-wrapper {
   position: fixed;
   bottom: 0;
   left: 0;
   right: 0;
-  display: flex;
-  background-color: var(--tg-theme-bg-color);
-  border-top: 1px solid var(--tg-theme-secondary-bg-color);
-  padding-bottom: env(safe-area-inset-bottom, 0);
+  padding: 10px 10px calc(10px + env(safe-area-inset-bottom, 0));
+  pointer-events: none;
   z-index: 100;
+}
+
+.bottom-nav {
+  display: flex;
+  background: rgba(var(--tg-theme-secondary-bg-rgb, 244, 244, 245), 0.8);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border-radius: 40px;
+  padding: 4px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+  pointer-events: auto;
+  border: 1px solid rgba(0, 0, 0, 0.04);
 }
 
 .nav-item {
@@ -79,14 +92,26 @@ function navigateTo(path: string) {
   background: none;
   border: none;
   cursor: pointer;
-  transition: opacity 0.2s;
+  transition: all 0.2s;
   color: var(--tg-theme-hint-color);
   -webkit-tap-highlight-color: transparent;
   user-select: none;
+  border-radius: 12px;
+  position: relative;
 }
 
-.nav-item:active {
-  opacity: 0.6;
+.nav-item::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 12px;
+  background: var(--tg-theme-button-color);
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.nav-item:active::before {
+  opacity: 0.1;
 }
 
 .nav-item.active {
@@ -96,16 +121,20 @@ function navigateTo(path: string) {
 .nav-icon {
   font-size: 24px;
   line-height: 1;
+  position: relative;
+  z-index: 1;
+  transition: transform 0.2s;
+}
+
+.nav-item:active .nav-icon {
+  transform: scale(0.9);
 }
 
 .nav-label {
   font-size: 11px;
   font-weight: 500;
   line-height: 1;
-}
-
-/* Для Telegram WebApp добавляем больше отступа */
-.in-telegram .bottom-nav {
-  padding-bottom: calc(8px + env(safe-area-inset-bottom, 0));
+  position: relative;
+  z-index: 1;
 }
 </style>

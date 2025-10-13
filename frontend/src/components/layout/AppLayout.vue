@@ -1,15 +1,17 @@
 <script setup lang="ts">
-import { computed } from 'vue'
-import { useRoute } from 'vue-router'
-import BottomNav from '../common/BottomNav.vue'
+import { computed } from 'vue';
+import { useRoute } from 'vue-router';
+import TopBar from '../common/TopBar.vue';
+import BottomNav from '../common/BottomNav.vue';
 
-const route = useRoute()
-const showBottomNav = computed(() => route.meta.showBottomNav)
+const route = useRoute();
+const showBottomNav = computed(() => route.meta.showBottomNav);
 </script>
 
 <template>
   <div class="app-layout">
     <div :class="['app-content', { 'with-bottom-nav': showBottomNav }]">
+      <TopBar />
       <slot />
     </div>
     <BottomNav v-if="showBottomNav" />
@@ -29,6 +31,6 @@ const showBottomNav = computed(() => route.meta.showBottomNav)
 }
 
 .app-content.with-bottom-nav {
-  padding-bottom: 56px; /* Высота нижней навигации + отступ */
+  padding-bottom: 85px; /* Высота нижней навигации + отступ */
 }
 </style>

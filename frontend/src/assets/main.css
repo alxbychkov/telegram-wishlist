@@ -17,6 +17,9 @@
   --tg-theme-header-bg-color: #ffffff;
   --tg-theme-section-bg-color: #ffffff;
 
+  /* RGB версии для rgba() */
+  --tg-theme-secondary-bg-rgb: 244, 244, 245;
+
   /* Наши кастомные переменные */
   --border-radius: 12px;
   --border-radius-sm: 8px;
@@ -395,16 +398,21 @@ a:hover {
 }
 
 .page {
-  min-height: calc(100vh - 56px);
-  padding-bottom: 20px;
+  min-height: calc(100vh - 85px);
+  padding-top: 59px;
+  padding-bottom: 10px;
+}
+
+.in-telegram .page {
+  padding-top: 100px;
+  padding-top: calc(59px + var(--tg-safe-area-inset-top, 0px));
 }
 
 .page-header {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: var(--spacing-lg) var(--spacing-md) var(--spacing-md);
-  padding-top: calc(var(--spacing-lg) + var(--tg-safe-area-inset-top, 0px));
+  padding: var(--spacing-md);
 }
 
 .in-telegram .page-header {
