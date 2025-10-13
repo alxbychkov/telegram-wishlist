@@ -82,7 +82,7 @@ const setupBackButton = () => {
 }
 
 // Navigation guard
-router.beforeEach(async (to, from, next) => {
+router.beforeEach(async (to, _, next) => {
   const authStore = useAuthStore()
 
   if (authStore.token && !authStore.user) {

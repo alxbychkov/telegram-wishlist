@@ -1,14 +1,14 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
-import { useRouter } from 'vue-router'
-import { wishlistApi } from '../api/wishlist.api'
-import { telegram } from '../utils/telegram'
+// import { useRouter } from 'vue-router'
+// import { wishlistApi } from '../api/wishlist.api'
+// import { telegram } from '../utils/telegram'
 import LoadingSpinner from '../components/common/LoadingSpinner.vue'
 import EmptyState from '../components/common/EmptyState.vue'
-import type { WishlistItem } from '../types'
+// import type { WishlistItem } from '../types'
 
-const router = useRouter()
-const reservedItems = ref<WishlistItem[]>([])
+// const router = useRouter()
+// const reservedItems = ref<WishlistItem[]>([])
 const isLoading = ref(false)
 
 onMounted(async () => {
