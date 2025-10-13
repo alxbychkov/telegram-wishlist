@@ -3,13 +3,12 @@ import { ref, computed, onMounted, onActivated } from 'vue';
 import { useRouter } from 'vue-router';
 import { useWishlistStore } from '../stores/wishlist';
 import { useTelegram } from '../composables/useTelegram';
-import AppHeader from '../components/common/AppHeader.vue';
 import LoadingSpinner from '../components/common/LoadingSpinner.vue';
 import EmptyState from '../components/common/EmptyState.vue';
 
 const router = useRouter();
 const wishlistStore = useWishlistStore();
-const { impact, notification } = useTelegram()
+const { impact, notification } = useTelegram();
 
 const wishlists = computed(() => wishlistStore.wishlists);
 const showCreateModal = ref(false);
@@ -75,16 +74,15 @@ function pluralize(
 </script>
 
 <template>
-  <div>
-    <AppHeader title="Мои вишлисты">
-      <template #actions>
-        <button class="btn btn-primary btn-sm" @click="handleShowModal">
-          + Создать
-        </button>
-      </template>
-    </AppHeader>
+  <div class="page">
+    <div class="page-header">
+      <h1 class="page-title">Мои вишлисты</h1>
+      <button class="btn btn-primary btn-sm" @click="handleShowModal">
+        + Создать
+      </button>
+    </div>
 
-    <div class="container">
+    <div class="page-content">
       <LoadingSpinner v-if="wishlistStore.isLoading && !wishlists.length" />
 
       <EmptyState v-else-if="!wishlists.length">
@@ -130,7 +128,6 @@ function pluralize(
       </ul>
     </div>
 
-    <!-- Create Wishlist Modal -->
     <div
       v-if="showCreateModal"
       class="modal-overlay"
@@ -184,3 +181,9 @@ function pluralize(
     </div>
   </div>
 </template>
+
+<style scoped>
+.page-header {
+  justify-content: space-between;
+}
+</style>

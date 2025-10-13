@@ -172,7 +172,7 @@ function handleLogout() {
 
 .dev-tools-show-btn {
   position: fixed;
-  bottom: 20px;
+  bottom: 80px;
   right: 20px;
   width: 48px;
   height: 48px;

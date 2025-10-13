@@ -2,6 +2,7 @@
 import { onMounted } from 'vue';
 import { useRouter, RouterView } from 'vue-router';
 import { telegram } from './utils/telegram';
+import AppLayout from './components/layout/AppLayout.vue';
 import DevTools from './components/common/DevTools.vue';
 
 const router = useRouter();
@@ -67,11 +68,13 @@ onMounted(() => {
 </script>
 
 <template>
-  <RouterView v-slot="{ Component }">
-    <keep-alive>
-      <component :is="Component" />
-    </keep-alive>
-  </RouterView>
+  <AppLayout>
+    <RouterView v-slot="{ Component }">
+      <keep-alive>
+        <component :is="Component" />
+      </keep-alive>
+    </RouterView>
+  </AppLayout>
   <DevTools v-if="!telegram.isInTelegram" />
 </template>
 
