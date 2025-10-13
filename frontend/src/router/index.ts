@@ -106,8 +106,8 @@ router.afterEach((to) => {
     // Показываем BackButton если:
     // 1. Не на главных страницах с нижней навигацией
     // 2. Или пришли по внешней ссылке
-    const shouldShowBack = !to.meta.showBottomNav || to.meta.isExternal
-    
+    const shouldShowBack = !['home', 'login'].includes((to.name as string) ?? '') || to.meta.isExternal
+
     if (shouldShowBack) {
       telegram.showBackButton()
     } else {
