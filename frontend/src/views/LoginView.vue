@@ -1,107 +1,139 @@
 <script setup lang="ts">
-import { onMounted } from 'vue';
-import { useRouter } from 'vue-router';
-import { useAuthStore } from '../stores/auth';
-import { telegram } from '../utils/telegram';
+import { onMounted, ref } from 'vue'
+import { useRouter, useRoute } from 'vue-router'
+import { useAuthStore } from '../stores/auth'
+import { telegram } from '../utils/telegram'
+import { getMockInitData } from '../utils/telegram-mock'
+import SplashScreen from '../components/common/SplashScreen.vue'
 
-const router = useRouter();
-const authStore = useAuthStore();
+const router = useRouter()
+const route = useRoute()
+const authStore = useAuthStore()
+
+const isLoading = ref(true)
+const error = ref<string | null>(null)
 
 onMounted(async () => {
+  // Небольшая задержка для показа splash screen
+  await new Promise(resolve => setTimeout(resolve, 800))
+  
   // Проверяем есть ли сохраненный токен
   if (authStore.token) {
-    const success = await authStore.fetchUser();
+    const success = await authStore.fetchUser()
     if (success) {
-      router.push('/');
+      const redirect = route.query.redirect as string || '/home'
+      router.push(redirect)
+      return
     }
   }
-});
 
-async function handleLogin() {
-  let initData: string | null = null;
+  // Автоматически пробуем авторизоваться
+  await autoLogin()
+})
 
-  if (telegram.isInTelegram) {
-    initData = telegram.initData;
-  } else {
-    console.warn(
-      'Telegram WebApp not available. Using mock data for development.'
-    );
+async function autoLogin() {
+  try {
+    let initData: string
+
+    if (telegram.isInTelegram) {
+      // Production: используем реальные данные из Telegram
+      initData = telegram.initData
+      
+      if (!initData) {
+        throw new Error('Не удалось получить данные из Telegram')
+      }
+    } else {
+      // Development: используем mock данные
+      initData = getMockInitData()
+      console.log('🛠 Using mock initData for development')
+    }
+
+    const success = await authStore.login(initData)
+
+    if (success) {
+      telegram.notificationOccurred('success')
+      const redirect = route.query.redirect as string || '/home'
+      router.push(redirect)
+    } else {
+      throw new Error(authStore.error || 'Ошибка авторизации')
+    }
+  } catch (err: any) {
+    console.error('Auto login error:', err)
+    error.value = err.message || 'Не удалось войти в приложение'
+    telegram.notificationOccurred('error')
+    isLoading.value = false
   }
+}
 
-  if (!initData) {
-    authStore.error = 'Приложение должно быть открыто через Telegram';
-    return;
-  }
-
-  const success = await authStore.login(initData);
-
-  if (success) {
-    telegram.impactOccurred();
-    router.push('/');
-  } else {
-    telegram.notificationOccurred('error');
-  }
+async function retryLogin() {
+  error.value = null
+  isLoading.value = true
+  await autoLogin()
 }
 </script>
 
 <template>
-  <div class="container">
-    <div class="login-container">
-      <div class="card login-card">
-        <div class="login-icon">🎁</div>
-        <h1 class="login-title">Wishlist</h1>
-        <p class="login-description">
-          Создавай списки подарков и делись ими с друзьями
-        </p>
-
-        <div v-if="authStore.isLoading" class="loading-overlay">
-          <div class="spinner"></div>
-        </div>
-
-        <div v-else-if="authStore.error" class="form-error">
-          {{ authStore.error }}
-        </div>
-
-        <button
-          class="btn btn-primary btn-block btn-lg"
-          @click="handleLogin"
-          :disabled="authStore.isLoading"
-        >
-          Войти через Telegram
+  <div>
+    <!-- Показываем splash screen пока загружаемся -->
+    <SplashScreen v-if="isLoading" />
+    
+    <!-- Показываем ошибку если что-то пошло не так -->
+    <div v-else-if="error" class="error-screen">
+      <div class="error-content">
+        <div class="error-icon">⚠️</div>
+        <h2 class="error-title">Ошибка входа</h2>
+        <p class="error-message">{{ error }}</p>
+        
+        <button class="btn btn-primary btn-block" @click="retryLogin">
+          Попробовать снова
         </button>
+        
+        <p class="error-hint">
+          Если проблема повторяется, попробуйте перезапустить приложение
+        </p>
       </div>
     </div>
   </div>
 </template>
 
 <style scoped>
-.login-container {
+.error-screen {
   min-height: 100vh;
   display: flex;
   align-items: center;
   justify-content: center;
+  padding: var(--spacing-lg);
+  background-color: var(--tg-theme-bg-color);
 }
 
-.login-card {
+.error-content {
   max-width: 400px;
   width: 100%;
   text-align: center;
 }
 
-.login-icon {
+.error-icon {
   font-size: 64px;
-  margin-bottom: 24px;
+  margin-bottom: var(--spacing-lg);
 }
 
-.login-title {
-  margin-bottom: 12px;
+.error-title {
+  font-size: 24px;
+  font-weight: 600;
+  margin: 0 0 var(--spacing-md) 0;
+  color: var(--tg-theme-text-color);
 }
 
-.login-description {
-  margin-bottom: 32px;
+.error-message {
+  color: var(--tg-theme-hint-color);
+  margin: 0 0 var(--spacing-xl) 0;
+  line-height: 1.5;
 }
 
-.form-error {
-  margin-bottom: 16px;
+.error-hint {
+  margin-top: var(--spacing-md);
+  font-size: 13px;
+  color: var(--tg-theme-hint-color);
+  opacity: 0.7;
 }
 </style>

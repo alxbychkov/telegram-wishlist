@@ -1,11 +1,24 @@
 <script setup lang="ts">
 import { onMounted } from 'vue';
 import { useRouter, RouterView } from 'vue-router';
+import { useAuthStore } from './stores/auth';
 import { telegram } from './utils/telegram';
 import AppLayout from './components/layout/AppLayout.vue';
 import DevTools from './components/common/DevTools.vue';
 
 const router = useRouter();
+const authStore = useAuthStore();
+
+// Функция для конвертации hex в RGB
+function hexToRgb(hex: string): string {
+  const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+  return result && result[1] && result[2] && result[3]
+    ? `${parseInt(result[1] ?? '00', 16)}, ${parseInt(
+        result[2] ?? '00',
+        16
+      )}, ${parseInt(result[3] ?? '00', 16)}`
+    : '244, 244, 245';
+}
 
 onMounted(() => {
   if (telegram.isInTelegram) {
@@ -44,6 +57,18 @@ onMounted(() => {
         '--tg-theme-secondary-bg-color',
         tg.themeParams.secondary_bg_color || '#f4f4f5'
       );
+
+      // Добавляем RGB версии
+      const secondaryBgRgb = hexToRgb(
+        tg.themeParams.secondary_bg_color || '#f4f4f5'
+      );
+      document.documentElement.style.setProperty(
+        '--tg-theme-secondary-bg-rgb',
+        secondaryBgRgb
+      );
+
+      const bgRgb = hexToRgb(tg.themeParams.bg_color || '#ffffff');
+      document.documentElement.style.setProperty('--tg-theme-bg-rgb', bgRgb);
     }
 
     // Safe area insets
@@ -61,7 +86,16 @@ onMounted(() => {
     // Обрабатываем startapp параметр
     const startParam = tg.initDataUnsafe?.start_param;
     if (startParam) {
-      router.push(`/wishlist/${startParam}`);
+      // Если есть токен - сразу переходим
+      if (authStore.token) {
+        router.push(`/wishlist/${startParam}`);
+      } else {
+        // Иначе сохраняем куда идти после авторизации
+        router.push({
+          name: 'login',
+          query: { redirect: `/wishlist/${startParam}` },
+        });
+      }
     }
   }
 });

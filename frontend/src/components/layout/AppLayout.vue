@@ -3,6 +3,7 @@ import { computed } from 'vue';
 import { useRoute } from 'vue-router';
 import TopBar from '../common/TopBar.vue';
 import BottomNav from '../common/BottomNav.vue';
+import AnimatedBackground from '../common/AnimatedBackground.vue'
 
 const route = useRoute();
 const showBottomNav = computed(() => route.meta.showBottomNav);
@@ -10,6 +11,7 @@ const showBottomNav = computed(() => route.meta.showBottomNav);
 
 <template>
   <div class="app-layout">
+    <AnimatedBackground />
     <div :class="['app-content', { 'with-bottom-nav': showBottomNav }]">
       <TopBar />
       <slot />

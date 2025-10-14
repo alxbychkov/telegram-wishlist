@@ -42,13 +42,27 @@
 body {
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
     'Helvetica Neue', Arial, sans-serif;
-  background-color: var(--tg-theme-bg-color);
+  background: radial-gradient(
+      circle at 20% 20%,
+      #1b2735 0%,
+      #090a0f 60%
+    ),
+    linear-gradient(
+      135deg,
+      #0f2027 0%,
+      #203a43 40%,
+      #2c5364 100%
+    );
+  background-blend-mode: overlay;
+  background-size: 400% 400%;
+  animation: gradientShift 15s ease infinite;
   color: var(--tg-theme-text-color);
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   margin: 0;
   padding: 0;
+  min-height: 100vh;
 }
 
 #app {
@@ -110,6 +124,116 @@ a:hover {
   font-family: inherit;
   -webkit-tap-highlight-color: transparent;
   user-select: none;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Эффект блика */
+.btn::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: linear-gradient(
+    45deg,
+    transparent 30%,
+    rgba(255, 255, 255, 0.3) 50%,
+    transparent 70%
+  );
+  transform: translateX(-100%) translateY(-100%) rotate(45deg);
+  transition: transform 0.6s;
+}
+
+.btn:hover::before {
+  transform: translateX(100%) translateY(100%) rotate(45deg);
+}
+
+/* Анимация блика для primary кнопок */
+.btn-primary {
+  background: linear-gradient(135deg, var(--tg-theme-button-color) 0%, #1a6bb5 100%);
+  color: var(--tg-theme-button-text-color);
+  box-shadow: 0 4px 15px rgba(36, 129, 204, 0.3);
+}
+
+.btn-primary::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: -100%;
+  width: 30%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.4),
+    transparent
+  );
+  transform: translateY(-50%) skewX(-20deg);
+  animation: shimmer 10s infinite;
+}
+
+@keyframes shimmer {
+  0% {
+    left: -100%;
+  }
+  50%, 100% {
+    left: 150%;
+  }
+}
+
+.btn-primary:active {
+  transform: scale(0.98);
+  box-shadow: 0 2px 8px rgba(36, 129, 204, 0.4);
+}
+
+/* Secondary кнопки с легким свечением */
+.btn-secondary {
+  background: rgba(var(--tg-theme-secondary-bg-rgb, 244, 244, 245), 0.8);
+  backdrop-filter: blur(10px);
+  color: var(--tg-theme-text-color);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+}
+
+.btn-secondary:hover {
+  background: rgba(var(--tg-theme-secondary-bg-rgb, 244, 244, 245), 0.9);
+}
+
+/* Danger кнопки */
+.btn-danger {
+  background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+  color: white;
+  box-shadow: 0 4px 15px rgba(239, 68, 68, 0.3);
+}
+
+.btn-danger::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: -100%;
+  width: 30%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.3),
+    transparent
+  );
+  transform: translateY(-50%) skewX(-20deg);
+  animation: shimmer 10s infinite;
+  animation-delay: 1s;
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.btn:disabled::before,
+.btn:disabled::after {
+  display: none;
 }
 
 .btn:active {
@@ -272,6 +396,7 @@ a:hover {
   font-size: 18px;
   font-weight: 600;
   margin-bottom: var(--spacing-xs);
+  color: var(--tg-theme-button-text-color);
 }
 
 .empty-state-description {
@@ -419,6 +544,7 @@ a:hover {
   font-size: 28px;
   font-weight: 700;
   margin: 0;
+  color: #fff;
 }
 
 .page-content {
@@ -526,4 +652,115 @@ a:hover {
   h3 {
     font-size: 18px;
   }
+}
+
+@keyframes gradientShift {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+/* Для темной темы Telegram */
+@media (prefers-color-scheme: dark) {
+  body {
+    background: linear-gradient(
+      135deg,
+      #1a1a2e 0%,
+      #16213e 25%,
+      #0f3460 50%,
+      #533483 75%,
+      #1a1a2e 100%
+    );
+  }
+}
+
+/* Cards с полупрозрачностью */
+.card {
+  background: rgba(var(--tg-theme-secondary-bg-rgb, 244, 244, 245), 0.7);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border-radius: var(--border-radius);
+  padding: var(--spacing-md);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+/* List items */
+.list-item {
+  padding: var(--spacing-md);
+  background: rgba(var(--tg-theme-secondary-bg-rgb, 244, 244, 245), 0.6);
+  backdrop-filter: blur(10px);
+  border-radius: var(--border-radius-sm);
+  margin-bottom: var(--spacing-sm);
+  cursor: pointer;
+  transition: all 0.2s;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.list-item:hover {
+  background: rgba(var(--tg-theme-secondary-bg-rgb, 244, 244, 245), 0.8);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.list-item:active {
+  transform: translateY(0);
+}
+
+/* Modal с красивым фоном */
+.modal {
+  background: rgba(var(--tg-theme-bg-rgb, 255, 255, 255), 0.95);
+  backdrop-filter: blur(30px) saturate(180%);
+  -webkit-backdrop-filter: blur(30px) saturate(180%);
+  border-radius: var(--border-radius);
+  max-width: 500px;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: var(--spacing-lg);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  animation: modalSlideUp 0.3s ease-out;
+}
+
+@keyframes modalSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Inputs с легким свечением */
+.input,
+.textarea,
+.select {
+  width: 100%;
+  padding: 12px 16px;
+  background: rgba(var(--tg-theme-secondary-bg-rgb, 244, 244, 245), 0.5);
+  backdrop-filter: blur(10px);
+  color: var(--tg-theme-text-color);
+  border: 2px solid rgba(255, 255, 255, 0.1);
+  border-radius: var(--border-radius-sm);
+  font-size: 16px;
+  font-family: inherit;
+  transition: all 0.2s;
+}
+
+.input:focus,
+.textarea:focus,
+.select:focus {
+  outline: none;
+  border-color: var(--tg-theme-button-color);
+  background: rgba(var(--tg-theme-secondary-bg-rgb, 244, 244, 245), 0.7);
+  box-shadow: 0 0 0 4px rgba(36, 129, 204, 0.1);
 }

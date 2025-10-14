@@ -25,18 +25,26 @@ async function handleMockLogin() {
   if (success) {
     console.log('✅ Mock login successful');
     showDevTools.value = false;
-    router.push('/');
+    router.push('/home');
   }
 }
 
 function handleSwitchUser() {
   currentMockUser.value = switchMockUser();
   console.log('🔄 Switched to:', currentMockUser.value);
+
+  // Если был авторизован - перелогиниваемся
+  if (authStore.isAuthenticated) {
+    handleLogout();
+    setTimeout(() => {
+      handleMockLogin();
+    }, 500);
+  }
 }
 
 function handleLogout() {
   authStore.logout();
-  router.push('/');
+  router.push('/login');
   console.log('👋 Logged out');
 }
 </script>
