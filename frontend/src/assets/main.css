@@ -667,7 +667,7 @@ a:hover {
 }
 
 /* Для темной темы Telegram */
-@media (prefers-color-scheme: dark) {
+/* @media (prefers-color-scheme: dark) {
   body {
     background: linear-gradient(
       135deg,
@@ -678,7 +678,7 @@ a:hover {
       #1a1a2e 100%
     );
   }
-}
+} */
 
 /* Cards с полупрозрачностью */
 .card {
