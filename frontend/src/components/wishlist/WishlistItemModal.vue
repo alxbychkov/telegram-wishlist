@@ -200,7 +200,7 @@ function handleSubmit() {
             <label class="form-label">Цена (₽)</label>
             <input 
               v-model.number="formData.price"
-              type="number"
+              type="text"
               class="input"
               placeholder="0"
               min="0"

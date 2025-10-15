@@ -64,7 +64,7 @@ function navigateTo(path: string) {
   bottom: 0;
   left: 0;
   right: 0;
-  padding: 10px 10px calc(10px + env(safe-area-inset-bottom, 0));
+  padding: 10px 10px calc(10px + var(--tg-safe-area-inset-bottom, 0));
   pointer-events: none;
   z-index: 100;
 }
@@ -96,7 +96,7 @@ function navigateTo(path: string) {
   color: var(--tg-theme-hint-color);
   -webkit-tap-highlight-color: transparent;
   user-select: none;
-  border-radius: 12px;
+  border-radius: 40px;
   position: relative;
 }
 
@@ -104,18 +104,24 @@ function navigateTo(path: string) {
   content: '';
   position: absolute;
   inset: 0;
-  border-radius: 12px;
-  background: var(--tg-theme-button-color);
+  border-radius: 40px;
+  background: var(--tg-theme-hint-color);
   opacity: 0;
   transition: opacity 0.2s;
+  width: 90%;
+  margin: auto;
 }
 
 .nav-item:active::before {
-  opacity: 0.1;
+  opacity: 0.2;
+}
+
+.nav-item.active::before {
+  opacity: 0.2;
 }
 
 .nav-item.active {
-  color: var(--tg-theme-button-color);
+  color: var(--tg-theme-text-color);
 }
 
 .nav-icon {

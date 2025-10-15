@@ -25,11 +25,12 @@ model User {
   
   wishlists     Wishlist[]
   reservations  Reservation[]
+  viewedWishlists WishlistView[]
 }
 
 model Wishlist {
   id          String    @id @default(cuid())
-  slug        String    @unique // короткая ссылка
+  slug        String    @unique
   title       String
   description String?
   isPublic    Boolean   @default(true)
@@ -40,6 +41,7 @@ model Wishlist {
   user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   
   items       WishlistItem[]
+  views       WishlistView[]
 }
 
 model WishlistItem {
@@ -57,6 +59,21 @@ model WishlistItem {
   wishlist    Wishlist  @relation(fields: [wishlistId], references: [id], onDelete: Cascade)
   
   reservation Reservation?
+}
+
+model WishlistView {
+  id          String    @id @default(cuid())
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  
+  wishlistId  String
+  wishlist    Wishlist  @relation(fields: [wishlistId], references: [id], onDelete: Cascade)
+  
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  @@unique([userId, wishlistId])
+  @@index([userId])
 }
 
 model Reservation {

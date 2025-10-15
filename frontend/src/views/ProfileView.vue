@@ -18,10 +18,6 @@ function handleLogout() {
 
 <template>
   <div class="page">
-    <div class="page-header">
-      <h1 class="page-title">Профиль</h1>
-    </div>
-
     <div class="page-content">
       <div class="profile-card">
         <div class="profile-avatar">
@@ -69,12 +65,15 @@ function handleLogout() {
 </template>
 
 <style scoped>
+.page-content {
+  padding-top: var(--spacing-md);
+}
 .profile-card {
   display: flex;
   flex-direction: column;
   align-items: center;
   padding: var(--spacing-xl);
-  background-color: var(--tg-theme-secondary-bg-color);
+  background-color: rgba(var(--tg-theme-secondary-bg-rgb), 0.6);
   border-radius: var(--border-radius);
   margin-bottom: var(--spacing-lg);
 }
@@ -143,7 +142,7 @@ function handleLogout() {
   justify-content: space-between;
   align-items: center;
   padding: var(--spacing-md);
-  background-color: var(--tg-theme-secondary-bg-color);
+  background-color: rgba(var(--tg-theme-secondary-bg-rgb), 0.6);
   border-radius: var(--border-radius-sm);
   margin-bottom: var(--spacing-xs);
 }

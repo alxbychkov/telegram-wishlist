@@ -5,6 +5,8 @@ import { telegramService } from './services/telegram.service'
 import { authRoutes } from './routes/auth.routes'
 import { wishlistRoutes } from './routes/wishlist.routes'
 import { parserRoutes } from './routes/parser.routes'
+import { reservationRoutes } from './routes/reservation.routes'
+import { historyRoutes } from './routes/history.routes'
 import { errorHandler } from './middleware/error.middleware'
 
 const app = new Hono()
@@ -41,6 +43,8 @@ app.get('/', (c) => {
 app.route('/api/auth', authRoutes)
 app.route('/api/wishlists', wishlistRoutes)
 app.route('/api/parser', parserRoutes)
+app.route('/api/reservations', reservationRoutes)
+app.route('/api/history', historyRoutes)
 
 // Error handling
 app.onError(errorHandler)

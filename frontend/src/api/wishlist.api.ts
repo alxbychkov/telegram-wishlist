@@ -6,15 +6,10 @@ import type {
   CreateWishlistItemDto,
   UpdateWishlistItemDto,
   WishlistItem,
+  ParsedUrlData,
+  ReservationWithItem,
+  WishlistView,
 } from '../types';
-
-export interface ParsedUrlData {
-  title?: string;
-  description?: string;
-  price?: number;
-  imageUrl?: string;
-  siteName?: string;
-}
 
 export const wishlistApi = {
   // Wishlists
@@ -93,6 +88,22 @@ export const wishlistApi = {
     const { data } = await api.post<{ data: ParsedUrlData }>(
       '/parser/parse-url',
       { url }
+    );
+    return data;
+  },
+
+  // Reservations
+  async getMyReservations(): Promise<{ reservations: ReservationWithItem[] }> {
+    const { data } = await api.get<{ reservations: ReservationWithItem[] }>(
+      '/reservations/my'
+    );
+    return data;
+  },
+
+  // History
+  async getViewedWishlists(): Promise<{ views: WishlistView[] }> {
+    const { data } = await api.get<{ views: WishlistView[] }>(
+      '/history/viewed'
     );
     return data;
   },

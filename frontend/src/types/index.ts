@@ -43,6 +43,50 @@ export interface WishlistItem {
   isReservedByMe: boolean
 }
 
+export interface WishlistView {
+  id: string
+  createdAt: string
+  updatedAt: string
+  wishlist: {
+    id: string
+    slug: string
+    title: string
+    description?: string
+    createdAt: string
+    user?: {
+      firstName?: string
+      username?: string
+    }
+    _count: {
+      items: number
+    }
+  }
+}
+
+export interface ParsedUrlData {
+  title?: string;
+  description?: string;
+  price?: number;
+  imageUrl?: string;
+  siteName?: string;
+}
+
+export interface ReservationWithItem {
+  id: string
+  createdAt: string
+  item: WishlistItem & {
+    wishlist: {
+      id: string
+      slug: string
+      title: string
+      user?: {
+        firstName?: string
+        username?: string
+      }
+    }
+  }
+}
+
 export interface CreateWishlistDto {
   title: string
   description?: string

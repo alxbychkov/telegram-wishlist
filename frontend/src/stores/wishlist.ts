@@ -11,8 +11,7 @@ export const useWishlistStore = defineStore('wishlist', () => {
 
   async function fetchMyWishlists(forceRefresh = false) {
     // Если уже загружали и не требуется обновление - пропускаем
-    if (wishlists.value.length > 0 && !forceRefresh) return;
-
+    if ((wishlists.value.length > 0 && !forceRefresh) || isLoading.value) return;
     isLoading.value = true;
     error.value = null;
 

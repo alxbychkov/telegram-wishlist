@@ -19,7 +19,7 @@ defineProps<{
   left: 0;
   right: 0;
   z-index: 99;
-  padding-top: env(safe-area-inset-top, 0);
+  padding-top: var(--tg-safe-area-inset-top, 0);
   background-color: rgba(0,0,0,0.6);
   pointer-events: none;
   background: radial-gradient(circle at 20% 20%, #1b2735 0%, #090a0f 60%), linear-gradient(135deg, #0f2027 0%, #203a43 40%, #2c5364 100%);
