@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
-import type { ReservationWithItem } from '../../api/wishlist.api'
+import { type ReservationWithItem } from '../../types'
 import { telegram } from '../../utils/telegram'
 import { PriorityLabels } from '../../types'
 

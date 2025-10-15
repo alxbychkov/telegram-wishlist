@@ -4,7 +4,6 @@ import { useRouter } from 'vue-router';
 import { wishlistApi } from '../api/wishlist.api';
 import type { WishlistView } from '../types';
 import { telegram } from '../utils/telegram';
-import TopBar from '../components/common/TopBar.vue';
 import LoadingSpinner from '../components/common/LoadingSpinner.vue';
 import EmptyState from '../components/common/EmptyState.vue';
 

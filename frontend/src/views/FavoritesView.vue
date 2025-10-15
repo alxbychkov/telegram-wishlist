@@ -3,7 +3,6 @@ import { ref, onMounted } from 'vue';
 import { wishlistApi } from '../api/wishlist.api';
 import type { ReservationWithItem } from '../types';
 import { telegram } from '../utils/telegram';
-import TopBar from '../components/common/TopBar.vue';
 import LoadingSpinner from '../components/common/LoadingSpinner.vue';
 import EmptyState from '../components/common/EmptyState.vue';
 import ReservedItemCard from '../components/wishlist/ReservedItemCard.vue';
