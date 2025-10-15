@@ -7,7 +7,7 @@ defineProps<{
 <template>
   <div class="top-bar">
     <div class="app-logo">
-      <img src="/images/WC_LOGO.webp" alt="WishClaimr">
+      <img src="/images/WC_LOGO.webp" alt="WishClaimr" />
     </div>
   </div>
 </template>
@@ -20,10 +20,13 @@ defineProps<{
   right: 0;
   z-index: 99;
   padding-top: var(--tg-safe-area-inset-top, 0);
-  background-color: rgba(0,0,0,0.6);
+  background-color: rgba(0, 0, 0, 0.6);
   pointer-events: none;
-  background: radial-gradient(circle at 20% 20%, #1b2735 0%, #090a0f 60%), linear-gradient(135deg, #0f2027 0%, #203a43 40%, #2c5364 100%);
+  background: radial-gradient(circle at 20% 20%, #1b2735 0%, #090a0f 60%),
+    linear-gradient(135deg, #0f2027 0%, #203a43 40%, #2c5364 100%);
   background-blend-mode: overlay;
+  max-width: 500px;
+  margin: 0 auto;
 }
 
 .in-telegram .top-bar {

@@ -67,6 +67,8 @@ function navigateTo(path: string) {
   padding: 10px 10px calc(10px + var(--tg-safe-area-inset-bottom, 0));
   pointer-events: none;
   z-index: 100;
+  max-width: 500px;
+  margin: 0 auto;
 }
 
 .bottom-nav {
