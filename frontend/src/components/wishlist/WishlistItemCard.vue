@@ -2,7 +2,6 @@
 import type { WishlistItem } from '../../types';
 import { PriorityLabels } from '../../types';
 import { useTelegram } from '../../composables/useTelegram';
-import { useLocale } from '../../composables/useLocale';
 
 defineProps<{
   item: WishlistItem;
@@ -17,7 +16,6 @@ const emit = defineEmits<{
 }>();
 
 const { impact, notification } = useTelegram();
-const { t } = useLocale();
 
 function handleEdit(item: WishlistItem) {
   impact('light');

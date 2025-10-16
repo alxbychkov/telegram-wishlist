@@ -4,7 +4,6 @@ import { useRoute, useRouter } from 'vue-router';
 import { useWishlistStore } from '../../stores/wishlist';
 import { useTelegram } from '../../composables/useTelegram';
 import { useLocale } from '../../composables/useLocale';
-import AppHeader from '../../components/common/AppHeader.vue';
 import LoadingSpinner from '../../components/common/LoadingSpinner.vue';
 import type { UpdateWishlistDto } from '../../types';
 
