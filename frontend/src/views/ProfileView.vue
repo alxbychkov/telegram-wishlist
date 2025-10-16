@@ -36,7 +36,8 @@ const currentLanguageName = computed(() => {
     <div class="page-content">
       <div class="profile-card">
         <div class="profile-avatar">
-          <span class="profile-avatar-icon">👤</span>
+          <img v-if="user?.photoUrl" :src="user?.photoUrl" alt="avatar" />
+          <span v-else class="profile-avatar-icon">👤</span>
         </div>
         <div class="profile-info">
           <h2 class="profile-name">
@@ -164,6 +165,14 @@ const currentLanguageName = computed(() => {
   justify-content: center;
   margin-bottom: var(--spacing-md);
   box-shadow: 0 4px 15px rgba(36, 129, 204, 0.3);
+  overflow: hidden;
+  padding: 2px;
+}
+
+.profile-avatar img {
+  border-radius: 50%;
+  width: 100%;
+  height: auto;
 }
 
 .profile-avatar-icon {
