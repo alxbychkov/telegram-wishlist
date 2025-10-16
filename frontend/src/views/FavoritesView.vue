@@ -2,11 +2,13 @@
 import { ref, onMounted } from 'vue';
 import { wishlistApi } from '../api/wishlist.api';
 import type { ReservationWithItem } from '../types';
+import { useLocale } from '../composables/useLocale';
 import { telegram } from '../utils/telegram';
 import LoadingSpinner from '../components/common/LoadingSpinner.vue';
 import EmptyState from '../components/common/EmptyState.vue';
 import ReservedItemCard from '../components/wishlist/ReservedItemCard.vue';
 
+const { t } = useLocale();
 const reservations = ref<ReservationWithItem[]>([]);
 const isLoading = ref(false);
 
@@ -28,9 +30,7 @@ async function loadReservations() {
 }
 
 async function handleUnreserve(itemId: string) {
-  const confirmed = await telegram.showConfirm(
-    'Отменить бронирование этого подарка?'
-  );
+  const confirmed = await telegram.showConfirm(t('favorites.unreserveConfirm'));
 
   if (confirmed) {
     try {
@@ -40,7 +40,7 @@ async function handleUnreserve(itemId: string) {
     } catch (err) {
       console.error('Unreserve error:', err);
       telegram.notificationOccurred('error');
-      await telegram.showAlert('Ошибка при отмене бронирования');
+      await telegram.showAlert(t('favorites.unreserveError'));
     }
   }
 }
@@ -49,7 +49,7 @@ async function handleUnreserve(itemId: string) {
 <template>
   <div class="page">
         <div class="page-header">
-      <h1 class="page-title">Выбранные подарки</h1>
+      <h1 class="page-title">{{ $t('favorites.title') }}</h1>
     </div>
 
     <div class="page-content">
@@ -57,10 +57,8 @@ async function handleUnreserve(itemId: string) {
 
       <EmptyState v-else-if="!reservations.length">
         <template #icon>❤️</template>
-        <template #title>У вас нет забронированных подарков</template>
-        <template #description>
-          Когда вы забронируете подарок из чьего-то вишлиста, он появится здесь
-        </template>
+        <template #title>{{ $t('favorites.empty') }}</template>
+        <template #description>{{ $t('favorites.emptyDescription') }}</template>
       </EmptyState>
 
       <div v-else class="reservations-list">
@@ -74,6 +72,3 @@ async function handleUnreserve(itemId: string) {
     </div>
   </div>
 </template>
-
-<style scoped>
-</style>

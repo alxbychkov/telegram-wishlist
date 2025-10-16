@@ -76,7 +76,7 @@ function pluralize(
 <template>
   <div class="page">
     <div class="page-header">
-      <h1 class="page-title">Мои вишлисты</h1>
+      <h1 class="page-title">{{ $t('home.title') }}</h1>
     </div>
 
     <div class="page-content">
@@ -84,21 +84,17 @@ function pluralize(
         class="btn btn-primary btn-block create-btn"
         @click="handleShowModal"
       >
-        + Создать вишлист
+        + {{ $t('home.create') }}
       </button>
 
       <LoadingSpinner v-if="wishlistStore.isLoading && !wishlists.length" />
 
       <EmptyState v-else-if="!wishlists.length">
         <template #icon>🎁</template>
-        <template #title>У вас пока нет вишлистов</template>
-        <template #description>
-          Создайте свой первый вишлист и добавьте туда желаемые подарки
-        </template>
+        <template #title>{{ $t('home.empty') }}</template>
+        <template #description>{{ $t('home.emptyDescription') }}</template>
         <template #action>
-          <button class="btn btn-primary" @click="handleShowModal">
-            Создать вишлист
-          </button>
+          <button class="btn btn-primary" @click="handleShowModal">{{ $t('home.create') }}</button>
         </template>
       </EmptyState>
 
@@ -112,14 +108,14 @@ function pluralize(
           <div class="flex justify-between items-center">
             <div>
               <h3>{{ wishlist.title }}</h3>
-              <p class="text-hint wishlist-meta">
+              <p class="wishlist-meta">
                 {{ wishlist._count?.items || 0 }}
                 {{
                   pluralize(
                     wishlist._count?.items || 0,
-                    'подарок',
-                    'подарка',
-                    'подарков'
+                    $t('home.items.one'),
+                    $t('home.items.few'),
+                    $t('home.items.many')
                   )
                 }}
               </p>
@@ -139,27 +135,27 @@ function pluralize(
     >
       <div class="modal">
         <div class="modal-header">
-          <h2 class="modal-title">Новый вишлист</h2>
+          <h2 class="modal-title">{{ $t('wishlist.new') }}</h2>
         </div>
 
         <form @submit.prevent="handleCreate">
           <div class="form-group">
-            <label class="form-label">Название</label>
+            <label class="form-label">{{ $t('wishlist.title') }}</label>
             <input
               v-model="newWishlist.title"
               type="text"
               class="input"
-              placeholder="Например: День рождения 2025"
+              :placeholder="$t('wishlist.titlePlaceholder')"
               required
             />
           </div>
 
           <div class="form-group">
-            <label class="form-label">Описание (опционально)</label>
+            <label class="form-label">{{ $t('wishlist.description') }}</label>
             <textarea
               v-model="newWishlist.description"
               class="textarea"
-              placeholder="Добавьте описание..."
+              :placeholder="$t('wishlist.descriptionPlaceholder')"
             ></textarea>
           </div>
 
@@ -169,7 +165,7 @@ function pluralize(
               class="btn btn-secondary"
               @click="handleCloseModal"
             >
-              Отмена
+              {{ $t('common.cancel') }}
             </button>
             <button
               type="submit"
@@ -177,7 +173,7 @@ function pluralize(
               :disabled="wishlistStore.isLoading || !newWishlist.title"
             >
               <span v-if="wishlistStore.isLoading" class="spinner"></span>
-              <span v-else>Создать</span>
+              <span v-else>{{ $t('common.create') }}</span>
             </button>
           </div>
         </form>
@@ -197,6 +193,5 @@ function pluralize(
 
 .chevron {
   font-size: 20px;
-  color: var(--tg-theme-hint-color);
 }
 </style>

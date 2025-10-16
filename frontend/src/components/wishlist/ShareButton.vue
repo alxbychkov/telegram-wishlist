@@ -1,5 +1,8 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue';
+import { useLocale } from '../../composables/useLocale';
+
+const { t } = useLocale();
 
 const props = defineProps<{
   slug: string;
@@ -26,7 +29,7 @@ async function copyLink() {
 }
 
 function shareViaTelegram() {
-  const text = `Посмотри мой вишлист 🎁`;
+  const text = t('wishlist.sawWishlist');
   const url = `https://t.me/share/url?url=${encodeURIComponent(
     telegramAppUrl.value
   )}&text=${encodeURIComponent(text)}`;
@@ -40,7 +43,7 @@ function shareViaTelegram() {
       <span class="share-icon"></span>
     </button>
     <button class="btn btn-secondary btn-sm" @click="copyLink">
-      {{ copied ? '✓ Скопировано' : 'Копировать ссылку' }}
+      {{ copied ? $t('wishlist.linkCopied') : $t('wishlist.copyLink') }}
     </button>
   </div>
 </template>

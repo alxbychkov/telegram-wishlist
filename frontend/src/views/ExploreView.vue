@@ -3,11 +3,13 @@ import { ref, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
 import { wishlistApi } from '../api/wishlist.api';
 import type { WishlistView } from '../types';
+import { useLocale } from '../composables/useLocale';
 import { telegram } from '../utils/telegram';
 import LoadingSpinner from '../components/common/LoadingSpinner.vue';
 import EmptyState from '../components/common/EmptyState.vue';
 
 const router = useRouter();
+const { t } = useLocale();
 const viewedWishlists = ref<WishlistView[]>([]);
 const isLoading = ref(false);
 
@@ -52,9 +54,9 @@ function formatDate(date: string): string {
   const diff = now.getTime() - d.getTime();
   const days = Math.floor(diff / (1000 * 60 * 60 * 24));
 
-  if (days === 0) return 'Сегодня';
-  if (days === 1) return 'Вчера';
-  if (days < 7) return `${days} дн. назад`;
+  if (days === 0) return t('explore.today');
+  if (days === 1) return t('explore.yesterday');
+  if (days < 7) return t('explore.daysAgo', { count: days });
 
   return d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' });
 }
@@ -64,9 +66,9 @@ function formatDate(date: string): string {
   <div class="page">
     <div class="page-content">
       <div class="section-header">
-        <h2 class="section-title">Просмотренные вишлисты</h2>
+        <h2 class="section-title">{{ $t('explore.sectionTitle') }}</h2>
         <p class="section-description">
-          Вишлисты, на которые вы переходили по ссылке
+          {{ $t('explore.sectionDescription') }}
         </p>
       </div>
 
@@ -74,10 +76,8 @@ function formatDate(date: string): string {
 
       <EmptyState v-else-if="!viewedWishlists.length">
         <template #icon>🔍</template>
-        <template #title>История пуста</template>
-        <template #description>
-          Здесь будут отображаться вишлисты, которые вы просматривали
-        </template>
+        <template #title>{{ $t('explore.empty') }}</template>
+        <template #description>{{ $t('explore.emptyDescription') }}</template>
       </EmptyState>
 
       <ul v-else class="list">
@@ -94,7 +94,7 @@ function formatDate(date: string): string {
                 {{
                   view.wishlist.user?.firstName ||
                   view.wishlist.user?.username ||
-                  'Аноним'
+                  $t('explore.anonimous')
                 }}
               </p>
               <div class="history-meta">
@@ -103,9 +103,9 @@ function formatDate(date: string): string {
                   {{
                     pluralize(
                       view.wishlist._count.items,
-                      'подарок',
-                      'подарка',
-                      'подарков'
+                      $t('home.items.one'),
+                      $t('home.items.few'),
+                      $t('home.items.many')
                     )
                   }}
                 </span>
@@ -168,7 +168,7 @@ function formatDate(date: string): string {
 
 .history-owner {
   font-size: 14px;
-  color: var(--tg-theme-hint-color);
+  /* color: var(--tg-theme-hint-color); */
   margin: 0 0 4px 0;
 }
 
@@ -177,7 +177,7 @@ function formatDate(date: string): string {
   align-items: center;
   gap: var(--spacing-xs);
   font-size: 13px;
-  color: var(--tg-theme-hint-color);
+  /* color: var(--tg-theme-hint-color); */
 }
 
 .meta-divider {
@@ -186,7 +186,7 @@ function formatDate(date: string): string {
 
 .history-arrow {
   font-size: 20px;
-  color: var(--tg-theme-hint-color);
+  /* color: var(--tg-theme-hint-color); */
   flex-shrink: 0;
 }
 </style>

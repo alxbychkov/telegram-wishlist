@@ -4,7 +4,7 @@
       <slot name="icon">📭</slot>
     </div>
     <h3 class="empty-state-title">
-      <slot name="title">Пусто</slot>
+      <slot name="title">{{ $t('common.empty') }}</slot>
     </h3>
     <p class="empty-state-description">
       <slot name="description"></slot>
@@ -12,6 +12,3 @@
     <slot name="action"></slot>
   </div>
 </template>
-
-<script setup lang="ts">
-</script>

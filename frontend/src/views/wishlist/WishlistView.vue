@@ -4,6 +4,7 @@ import { useRoute, useRouter } from 'vue-router';
 import { useWishlistStore } from '../../stores/wishlist';
 import { wishlistApi } from '../../api/wishlist.api';
 import { useTelegram } from '../../composables/useTelegram';
+import { useLocale } from '../../composables/useLocale';
 import LoadingSpinner from '../../components/common/LoadingSpinner.vue';
 import EmptyState from '../../components/common/EmptyState.vue';
 import WishlistItemCard from '../../components/wishlist/WishlistItemCard.vue';
@@ -13,6 +14,7 @@ import type { WishlistItem } from '../../types';
 
 const route = useRoute();
 const router = useRouter();
+const { t } = useLocale();
 const wishlistStore = useWishlistStore();
 const { impact, notification, showConfirm, showAlert } = useTelegram();
 
@@ -57,7 +59,7 @@ async function handleEditItem(item: WishlistItem) {
 }
 
 async function handleDeleteItem(item: WishlistItem) {
-  const confirmed = await showConfirm('Удалить этот подарок?');
+  const confirmed = await showConfirm(t('item.deleteConfirm'));
 
   if (confirmed) {
     itemLoading.value = true;
@@ -66,11 +68,11 @@ async function handleDeleteItem(item: WishlistItem) {
       await wishlistApi.deleteItem(item.id);
       await wishlistStore.fetchWishlistBySlug(slug.value, true);
       notification('success');
-      await showAlert('Подарок удален');
+      await showAlert(t('item.deleted'));
     } catch (err) {
       console.error('Delete item error:', err);
       notification('error');
-      await showAlert('Ошибка при удалении');
+      await showAlert(t('errors.generic'));
     } finally {
       itemLoading.value = false;
     }
@@ -104,7 +106,7 @@ async function handleReserveItem(item: WishlistItem) {
   } catch (err) {
     console.error('Reserve item error:', err);
     notification('error');
-    await showAlert('Ошибка при бронировании');
+    await showAlert(t('errors.generic'));
   }
 }
 
@@ -115,7 +117,7 @@ async function handleUnreserveItem(item: WishlistItem) {
   } catch (err) {
     console.error('Unreserve item error:', err);
     notification('error');
-    await showAlert('Ошибка при отмене бронирования');
+    await showAlert(t('favorite.unreserveError'));
   }
 }
 
@@ -128,7 +130,7 @@ function handleEditWishlist() {
 <template>
   <div class="page">
     <div class="page-header">
-      <h1 class="page-title">{{ wishlist?.title || 'Вишлист' }}</h1>
+      <h1 v-if="wishlist?.title" class="page-title">{{ wishlist?.title }}</h1>
     </div>
 
     <div class="page-content">
@@ -139,7 +141,9 @@ function handleEditWishlist() {
           <div class="wishlist-info-card">
             <div class="wishlist-owner">
               {{
-                wishlist.user?.firstName || wishlist.user?.username || 'Аноним'
+                wishlist.user?.firstName ||
+                wishlist.user?.username ||
+                $t('explore.anonymous')
               }}
             </div>
 
@@ -154,7 +158,7 @@ function handleEditWishlist() {
               v-if="isOwner"
               class="btn btn-secondary btn-icon"
               @click="handleEditWishlist"
-              title="Настройки"
+              :title="$t('profile.settings')"
             >
               ⚙️
             </button>
@@ -165,20 +169,20 @@ function handleEditWishlist() {
             class="btn btn-primary btn-block"
             @click="handleAddItem"
           >
-            + Добавить подарок
+            + {{ $t('item.add') }}
           </button>
         </div>
 
         <EmptyState v-if="!wishlist.items?.length">
           <template #icon>🎁</template>
           <template #title>
-            {{ isOwner ? 'Список пуст' : 'Пока нет подарков' }}
+            {{ isOwner ? $t('wishlist.empty') : $t('wishlist.emptyGuest') }}
           </template>
           <template #description>
             {{
               isOwner
-                ? 'Добавьте первый подарок в вишлист'
-                : 'Подождите, пока владелец добавит подарки'
+                ? $t('wishlist.emptyDescription')
+                : $t('wishlist.emptyGuestDescription')
             }}
           </template>
         </EmptyState>
@@ -207,14 +211,13 @@ function handleEditWishlist() {
 
       <EmptyState v-else>
         <template #icon>❌</template>
-        <template #title>Вишлист не найден</template>
-        <template #description>
-          Проверьте правильность ссылки или попросите владельца поделиться
-          заново
-        </template>
+        <template #title>{{ $t('wishlist.notFound') }}</template>
+        <template #description>{{
+          $t('wishlist.notFoundDescription')
+        }}</template>
         <template #action>
           <button class="btn btn-primary" @click="router.push('/home')">
-            На главную
+            {{ $t('home.onHome') }}
           </button>
         </template>
       </EmptyState>

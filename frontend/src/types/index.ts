@@ -124,9 +124,9 @@ export enum Priority {
 }
 
 export const PriorityLabels = {
-  [Priority.Low]: 'Низкий',
-  [Priority.Medium]: 'Средний',
-  [Priority.High]: 'Высокий'
+  [Priority.Low]: 'priorityLow',
+  [Priority.Medium]: 'priorityMedium',
+  [Priority.High]: 'priorityHigh'
 }
 
 export const PriorityColors = {

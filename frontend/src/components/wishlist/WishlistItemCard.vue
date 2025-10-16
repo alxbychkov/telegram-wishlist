@@ -1,49 +1,51 @@
 <script setup lang="ts">
-import type { WishlistItem } from '../../types'
-import { PriorityLabels } from '../../types'
-import { useTelegram } from '../../composables/useTelegram'
+import type { WishlistItem } from '../../types';
+import { PriorityLabels } from '../../types';
+import { useTelegram } from '../../composables/useTelegram';
+import { useLocale } from '../../composables/useLocale';
 
 defineProps<{
-  item: WishlistItem
-  isOwner: boolean
-}>()
+  item: WishlistItem;
+  isOwner: boolean;
+}>();
 
 const emit = defineEmits<{
-  edit: [item: WishlistItem]
-  delete: [item: WishlistItem]
-  reserve: [item: WishlistItem]
-  unreserve: [item: WishlistItem]
-}>()
+  edit: [item: WishlistItem];
+  delete: [item: WishlistItem];
+  reserve: [item: WishlistItem];
+  unreserve: [item: WishlistItem];
+}>();
 
-const { impact, notification } = useTelegram()
+const { impact, notification } = useTelegram();
+const { t } = useLocale();
 
 function handleEdit(item: WishlistItem) {
-  impact('light')
-  emit('edit', item)
+  impact('light');
+  emit('edit', item);
 }
 
 function handleDelete(item: WishlistItem) {
-  notification('warning')
-  emit('delete', item)
+  notification('warning');
+  emit('delete', item);
 }
 
 function handleReserve(item: WishlistItem) {
-  notification('success')
-  emit('reserve', item)
+  notification('success');
+  emit('reserve', item);
 }
 
 function handleUnreserve(item: WishlistItem) {
-  impact('light')
-  emit('unreserve', item)
+  impact('light');
+  emit('unreserve', item);
 }
 
 // Заглушка для изображения
-const placeholderImage = '/images/empty.webp'
+const placeholderImage = '/images/empty.webp';
 
 // Обработчик ошибки загрузки изображения
 function handleImageError(event: Event) {
-  const target = event.target as HTMLImageElement
-  target.src = placeholderImage
+  const target = event.target as HTMLImageElement;
+  target.src = placeholderImage;
 }
 </script>
 
@@ -51,68 +53,77 @@ function handleImageError(event: Event) {
   <div class="wishlist-item-card">
     <div class="item-content">
       <div class="item-image">
-        <img :src="item.imageUrl || placeholderImage" :alt="item.title" @error="handleImageError" />
+        <img
+          :src="item.imageUrl || placeholderImage"
+          :alt="item.title"
+          @error="handleImageError"
+        />
       </div>
-      
+
       <div class="item-details">
         <div class="item-header">
           <h3 class="item-title">{{ item.title }}</h3>
-          <span 
-            v-if="item.priority >= 0" 
-            :class="['priority-badge', `priority-${item.priority === 2 ? 'high' : item.priority ? 'medium' : 'low'}`]"
+          <span
+            v-if="item.priority >= 0"
+            :class="[
+              'priority-badge',
+              `priority-${
+                item.priority === 2 ? 'high' : item.priority ? 'medium' : 'low'
+              }`,
+            ]"
           >
-            {{ PriorityLabels[item.priority] }}
+            {{ $t(`item.${PriorityLabels[item.priority]}`) }}
           </span>
         </div>
-        
+
         <p v-if="item.description" class="item-description">
           {{ item.description }}
         </p>
-        
+
         <div class="item-meta">
           <span v-if="item.price" class="item-price">
             {{ item.price.toLocaleString('ru-RU') }} ₽
           </span>
-          <a 
-            v-if="item.url" 
-            :href="item.url" 
+          <a
+            v-if="item.url"
+            :href="item.url"
             target="_blank"
             class="item-link"
             @click.stop
           >
-            Ссылка →
+            {{ $t('item.link') }} →
           </a>
         </div>
       </div>
     </div>
-    
+
     <div class="item-actions">
       <template v-if="isOwner">
         <button class="btn btn-sm btn-secondary" @click="handleEdit(item)">
-          Редактировать
+          {{ $t('common.edit') }}
         </button>
         <button class="btn btn-sm btn-danger" @click="handleDelete(item)">
-          Удалить
+          {{ $t('common.delete') }}
         </button>
       </template>
-      
+
       <template v-else>
-        <button 
+        <button
           v-if="!item.isReserved"
           class="btn btn-sm btn-primary btn-block"
           @click="handleReserve(item)"
         >
-          Забронировать
+          {{ $t('item.reserve') }}
         </button>
-        <button 
+        <button
           v-else-if="item.isReservedByMe"
           class="btn btn-sm btn-secondary btn-block"
           @click="handleUnreserve(item)"
         >
-          Отменить бронь
+          {{ $t('item.unreserve') }}
         </button>
         <div v-else class="item-reserved">
-          ✓ Забронировано
+          {{ $t('item.reserved') }}
         </div>
       </template>
     </div>

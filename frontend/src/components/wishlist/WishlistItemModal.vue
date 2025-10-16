@@ -7,7 +7,9 @@ import type {
 } from '../../types';
 import { wishlistApi } from '../../api/wishlist.api';
 import { useTelegram } from '../../composables/useTelegram';
+import { useLocale } from '../../composables/useLocale';
 
+const { t } = useLocale();
 const { notification } = useTelegram();
 
 const props = defineProps<{
@@ -85,7 +87,7 @@ watch(
 
 async function handleParseUrl() {
   if (!formData.value.url) {
-    parseError.value = 'Введите URL';
+    parseError.value = t('item.urlError');
     return;
   }
 
@@ -112,7 +114,7 @@ async function handleParseUrl() {
     notification('success');
   } catch (err: any) {
     console.error('Parse URL error:', err);
-    parseError.value = 'Не удалось получить данные по ссылке';
+    parseError.value = t('item.parseError');
     notification('error');
   } finally {
     isParsingUrl.value = false;
@@ -135,13 +137,13 @@ function handleSubmit() {
     <div class="modal">
       <div class="modal-header">
         <h2 class="modal-title">
-          {{ item ? 'Редактировать подарок' : 'Добавить подарок' }}
+          {{ item ? $t('item.edit') : $t('item.add') }}
         </h2>
       </div>
       
       <form @submit.prevent="handleSubmit">
         <div class="form-group">
-          <label class="form-label">Ссылка на товар</label>
+          <label class="form-label">{{ $t('item.productLink') }}</label>
           <div class="url-input-group">
             <input 
               v-model="formData.url"
@@ -160,33 +162,31 @@ function handleSubmit() {
             </button>
           </div>
           <p v-if="parseError" class="form-error">{{ parseError }}</p>
-          <p v-else class="form-hint">
-            💡 Вставьте ссылку и данные заполнятся автоматически
-          </p>
+          <p v-else class="form-hint">{{ $t('item.autoFillHint') }}</p>
         </div>
 
         <div class="form-group">
-          <label class="form-label">Название *</label>
+          <label class="form-label">{{ $t('item.title') }} *</label>
           <input 
             v-model="formData.title"
             type="text"
             class="input"
-            placeholder="Например: iPhone 15 Pro"
+            :placeholder="$t('item.titlePlaceholder')"
             required
           />
         </div>
 
         <div class="form-group">
-          <label class="form-label">Описание</label>
+          <label class="form-label">{{ $t('item.description') }}</label>
           <textarea 
             v-model="formData.description"
             class="textarea"
-            placeholder="Добавьте описание, размер, цвет и т.д."
+            :placeholder="$t('item.descriptionPlaceholder')"
           ></textarea>
         </div>
 
         <div class="form-group">
-          <label class="form-label">Ссылка на изображение</label>
+          <label class="form-label">{{ $t('item.imageUrl') }}</label>
           <input 
             v-model="formData.imageUrl"
             type="url"
@@ -197,7 +197,7 @@ function handleSubmit() {
 
         <div class="form-row">
           <div class="form-group">
-            <label class="form-label">Цена (₽)</label>
+            <label class="form-label">{{ $t('item.price') }}</label>
             <input 
               v-model.number="formData.price"
               type="text"
@@ -208,11 +208,11 @@ function handleSubmit() {
           </div>
 
           <div class="form-group">
-            <label class="form-label">Приоритет</label>
+            <label class="form-label">{{ $t('item.priority') }}</label>
             <select v-model.number="formData.priority" class="select">
-              <option :value="0">Низкий</option>
-              <option :value="1">Средний</option>
-              <option :value="2">Высокий</option>
+              <option :value="0">{{ $t('item.priorityLow') }}</option>
+              <option :value="1">{{ $t('item.priorityMedium') }}</option>
+              <option :value="2">{{ $t('item.priorityHigh') }}</option>
             </select>
           </div>
         </div>
@@ -224,7 +224,7 @@ function handleSubmit() {
             @click="emit('close')"
             :disabled="loading"
           >
-            Отмена
+            {{ $t('common.cancel') }}
           </button>
           <button 
             type="submit" 
@@ -232,7 +232,7 @@ function handleSubmit() {
             :disabled="loading || !formData.title"
           >
             <span v-if="loading" class="spinner"></span>
-            <span v-else>{{ item ? 'Сохранить' : 'Добавить' }}</span>
+            <span v-else>{{ item ? $t('common.save') : $t('item.addShort') }}</span>
           </button>
         </div>
       </form>

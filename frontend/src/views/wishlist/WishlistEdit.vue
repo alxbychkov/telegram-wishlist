@@ -1,146 +1,145 @@
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
-import { useWishlistStore } from '../../stores/wishlist'
-import { useTelegram } from '../../composables/useTelegram'
-import AppHeader from '../../components/common/AppHeader.vue'
-import LoadingSpinner from '../../components/common/LoadingSpinner.vue'
-import type { UpdateWishlistDto } from '../../types'
+import { ref, computed, onMounted } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
+import { useWishlistStore } from '../../stores/wishlist';
+import { useTelegram } from '../../composables/useTelegram';
+import { useLocale } from '../../composables/useLocale';
+import AppHeader from '../../components/common/AppHeader.vue';
+import LoadingSpinner from '../../components/common/LoadingSpinner.vue';
+import type { UpdateWishlistDto } from '../../types';
 
-const route = useRoute()
-const router = useRouter()
-const wishlistStore = useWishlistStore()
-const { showConfirm, showAlert, notification } = useTelegram()
+const route = useRoute();
+const router = useRouter();
+const { t } = useLocale();
+const wishlistStore = useWishlistStore();
+const { showConfirm, showAlert, notification } = useTelegram();
 
-const wishlistId = route.params.id as string
-const wishlist = computed(() => wishlistStore.currentWishlist)
+const wishlistId = route.params.id as string;
+const wishlist = computed(() => wishlistStore.currentWishlist);
 
 const formData = ref<UpdateWishlistDto>({
   title: '',
   description: '',
-  isPublic: true
-})
+  isPublic: true,
+});
 
-const loading = ref(false)
+const loading = ref(false);
 
 onMounted(async () => {
-  const found = wishlistStore.wishlists.find(w => w.id === wishlistId)
-  
+  const found = wishlistStore.wishlists.find((w) => w.id === wishlistId);
+
   if (found) {
-    wishlistStore.currentWishlist = found
+    wishlistStore.currentWishlist = found;
     formData.value = {
       title: found.title,
       description: found.description || '',
-      isPublic: found.isPublic
-    }
+      isPublic: found.isPublic,
+    };
   } else {
-    router.push('/')
+    router.push('/');
   }
-})
+});
 
 async function handleSubmit() {
-  loading.value = true
+  loading.value = true;
   try {
-    await wishlistStore.updateWishlist(wishlistId, formData.value)
-    notification('success')
-    router.push(`/wishlist/${wishlist.value!.slug}`)
+    await wishlistStore.updateWishlist(wishlistId, formData.value);
+    notification('success');
+    router.push(`/wishlist/${wishlist.value!.slug}`);
   } catch (err) {
-    console.error('Update wishlist error:', err)
-    notification('error')
+    console.error('Update wishlist error:', err);
+    notification('error');
   } finally {
-    loading.value = false
+    loading.value = false;
   }
 }
 
 async function handleDelete() {
-  const confirmed = await showConfirm('Удалить вишлист навсегда? Это действие нельзя отменить.')
-  
-  if (!confirmed) return
+  const confirmed = await showConfirm(t('wishlist.deleteConfirm'));
 
-  loading.value = true
+  if (!confirmed) return;
+
+  loading.value = true;
   try {
-    const success = await wishlistStore.deleteWishlist(wishlistId)
+    const success = await wishlistStore.deleteWishlist(wishlistId);
     if (success) {
-      notification('success')
-      await showAlert('Вишлист удален')
+      notification('success');
+      await showAlert(t('wishlist.deleted'));
       // Обновляем список и переходим на главную
-      await wishlistStore.refreshWishlists()
-      router.push('/')
+      await wishlistStore.refreshWishlists();
+      router.push('/');
     }
   } catch (err) {
-    console.error('Delete wishlist error:', err)
-    notification('error')
-    await showAlert('Ошибка при удалении')
+    console.error('Delete wishlist error:', err);
+    notification('error');
+    await showAlert(t('error.generic'));
   } finally {
-    loading.value = false
+    loading.value = false;
   }
 }
 </script>
 
 <template>
-  <div>
-    <AppHeader title="Настройки вишлиста" />
+  <div class="page">
+    <div class="page-header">
+      <h1 class="page-title">{{ $t('wishlist.settings') }}</h1>
+    </div>
 
-    <div class="container">
+    <div class="page-content">
       <LoadingSpinner v-if="!wishlist" />
-      
+
       <form v-else @submit.prevent="handleSubmit" class="edit-form">
         <div class="form-group">
-          <label class="form-label">Название</label>
-          <input 
+          <label class="form-label">{{ $t('wishlist.title') }}</label>
+          <input
             v-model="formData.title"
             type="text"
             class="input"
-            placeholder="Название вишлиста"
+            :placeholder="$t('wishlist.name')"
             required
           />
         </div>
 
         <div class="form-group">
-          <label class="form-label">Описание</label>
-          <textarea 
+          <label class="form-label">{{ $t('wishlist.description') }}</label>
+          <textarea
             v-model="formData.description"
             class="textarea"
-            placeholder="Добавьте описание..."
+            :placeholder="$t('wishlist.descriptionPlaceholder')"
           ></textarea>
         </div>
 
         <div class="form-group">
           <label class="form-checkbox">
-            <input 
-              v-model="formData.isPublic"
-              type="checkbox"
-            />
-            <span>Публичный вишлист</span>
+            <input v-model="formData.isPublic" type="checkbox" />
+            <span>{{ $t('wishlist.isPublic') }}</span>
           </label>
-          <p class="form-hint">
-            Если выключено, вишлист будет доступен только по ссылке
-          </p>
+          <p class="form-hint">{{ $t('wishlist.isPublicHint') }}</p>
         </div>
 
         <div class="form-actions">
-          <button 
+          <button
             type="submit"
             class="btn btn-primary"
             :disabled="loading || !formData.title"
           >
             <span v-if="loading" class="spinner"></span>
-            <span v-else>Сохранить</span>
+            <span v-else>{{ $t('common.save') }}</span>
           </button>
         </div>
 
         <div class="danger-zone">
-          <h3 class="danger-zone-title">Опасная зона</h3>
+          <h3 class="danger-zone-title">{{ $t('wishlist.dangerZone') }}</h3>
           <p class="danger-zone-description">
-            Удаление вишлиста необратимо. Все подарки и бронирования будут удалены.
+            {{ $t('wishlist.dangerZoneDescription') }}
           </p>
-          <button 
+          <button
             type="button"
             class="btn btn-danger"
             :disabled="loading"
             @click="handleDelete"
           >
-            Удалить вишлист
+            {{ $t('wishlist.delete') }}
           </button>
         </div>
       </form>
@@ -161,7 +160,7 @@ async function handleDelete() {
   user-select: none;
 }
 
-.form-checkbox input[type="checkbox"] {
+.form-checkbox input[type='checkbox'] {
   width: 20px;
   height: 20px;
   cursor: pointer;

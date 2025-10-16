@@ -35,7 +35,7 @@ function handleUnreserve() {
       <div class="badge-info">
         <span class="badge-title">{{ wishlist.title }}</span>
         <span class="badge-owner">
-          {{ wishlist.user?.firstName || wishlist.user?.username || 'Аноним' }}
+          {{ wishlist.user?.firstName || wishlist.user?.username || $t('explore.anonimous') }}
         </span>
       </div>
       <span class="badge-arrow">›</span>
@@ -53,7 +53,7 @@ function handleUnreserve() {
             v-if="item.priority > 0" 
             :class="['priority-badge', `priority-${item.priority === 2 ? 'high' : 'medium'}`]"
           >
-            {{ PriorityLabels[item.priority] }}
+            {{ $t(`item.${PriorityLabels[item.priority]}`) }}
           </span>
         </div>
         
@@ -72,7 +72,7 @@ function handleUnreserve() {
             class="item-link"
             @click.stop
           >
-            Ссылка →
+            {{ $t('item.link') }} →
           </a>
         </div>
       </div>
@@ -80,7 +80,7 @@ function handleUnreserve() {
 
     <div class="item-actions">
       <button class="btn btn-secondary btn-sm btn-block" @click="handleUnreserve">
-        Отменить бронь
+        {{ $t('item.unreserve') }}
       </button>
     </div>
   </div>

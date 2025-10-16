@@ -52,7 +52,7 @@ function navigateTo(path: string) {
         vHaptic
       >
         <span class="nav-icon">{{ item.icon }}</span>
-        <span class="nav-label">{{ item.label }}</span>
+        <span class="nav-label">{{ $t(`nav.${item.name}`) }}</span>
       </button>
     </nav>
   </div>
