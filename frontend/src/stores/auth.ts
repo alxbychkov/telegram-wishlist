@@ -25,7 +25,7 @@ export const useAuthStore = defineStore('auth', () => {
       
       return true
     } catch (err: any) {
-      error.value = err.response?.data?.error || 'Ошибка авторизации'
+      error.value = err.response?.data?.error || 'authError'
       console.error('Login error:', err)
       return false
     } finally {
@@ -44,7 +44,7 @@ export const useAuthStore = defineStore('auth', () => {
       user.value = response.user
       return true
     } catch (err: any) {
-      error.value = err.response?.data?.error || 'Ошибка загрузки пользователя'
+      error.value = err.response?.data?.error || 'userError'
       console.error('Fetch user error:', err)
       logout()
       return false

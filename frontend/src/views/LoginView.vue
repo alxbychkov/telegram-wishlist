@@ -3,17 +3,20 @@ import { onMounted, ref } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useAuthStore } from '../stores/auth'
 import { telegram } from '../utils/telegram'
+import { useLocale } from '../composables/useLocale'
 import { getMockInitData } from '../utils/telegram-mock'
 import SplashScreen from '../components/common/SplashScreen.vue'
 
 const router = useRouter()
 const route = useRoute()
 const authStore = useAuthStore()
+const { t } = useLocale()
 
 const isLoading = ref(true)
 const error = ref<string | null>(null)
 
 onMounted(async () => {
+  console.log('login mounted')
   // Небольшая задержка для показа splash screen
   await new Promise(resolve => setTimeout(resolve, 800))
   
@@ -55,11 +58,11 @@ async function autoLogin() {
       const redirect = route.query.redirect as string || '/home'
       router.push(redirect)
     } else {
-      throw new Error(authStore.error || 'Ошибка авторизации')
+      throw new Error(t(`auth.${authStore.error}`))
     }
   } catch (err: any) {
     console.error('Auto login error:', err)
-    error.value = err.message || 'Не удалось войти в приложение'
+    error.value = err.message || t('auth.autoLoginError')
     telegram.notificationOccurred('error')
     isLoading.value = false
   }
@@ -81,16 +84,14 @@ async function retryLogin() {
     <div v-else-if="error" class="error-screen">
       <div class="error-content">
         <div class="error-icon">⚠️</div>
-        <h2 class="error-title">Ошибка входа</h2>
+        <h2 class="error-title">{{ $t('auth.loginError') }}</h2>
         <p class="error-message">{{ error }}</p>
         
         <button class="btn btn-primary btn-block" @click="retryLogin">
-          Попробовать снова
+          {{ $t('auth.retry') }}
         </button>
         
-        <p class="error-hint">
-          Если проблема повторяется, попробуйте перезапустить приложение
-        </p>
+        <p class="error-hint">{{ $t('auth.errorHint') }}</p>
       </div>
     </div>
   </div>
@@ -103,7 +104,6 @@ async function retryLogin() {
   align-items: center;
   justify-content: center;
   padding: var(--spacing-lg);
-  background-color: var(--tg-theme-bg-color);
 }
 
 .error-content {
@@ -121,7 +121,7 @@ async function retryLogin() {
   font-size: 24px;
   font-weight: 600;
   margin: 0 0 var(--spacing-md) 0;
-  color: var(--tg-theme-text-color);
+  color: var(--tg-theme-button-text-color);
 }
 
 .error-message {

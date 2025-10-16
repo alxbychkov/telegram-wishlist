@@ -23,6 +23,9 @@ export default {
   auth: {
     login: 'Login via Telegram',
     loginError: 'Login Error',
+    authError: 'Authorization error',
+    userError: 'Load user error',
+    autoLoginError: 'Unable to log into the application',
     retry: 'Try Again',
     errorHint: 'If the problem persists, try restarting the app',
     appDescription: 'Create wish lists and share them with friends',
