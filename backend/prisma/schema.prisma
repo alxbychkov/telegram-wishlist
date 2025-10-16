@@ -23,9 +23,16 @@ model User {
   createdAt     DateTime   @default(now())
   updatedAt     DateTime   @updatedAt
   
+  // Премиум (для будущего)
+  isPremium     Boolean    @default(false)
+  premiumUntil  DateTime?
+
   wishlists     Wishlist[]
   reservations  Reservation[]
   viewedWishlists WishlistView[]
+
+  secretSantaEvents SecretSantaEvent[]
+  secretSantaParticipations SecretSantaParticipant[]
 }
 
 model Wishlist {
@@ -42,6 +49,9 @@ model Wishlist {
   
   items       WishlistItem[]
   views       WishlistView[]
+
+  // Для Secret Santa
+  secretSantaParticipants SecretSantaParticipant[]
 }
 
 model WishlistItem {
@@ -85,4 +95,104 @@ model Reservation {
   
   userId      String
   user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model SecretSantaEvent {
+  id          String    @id @default(cuid())
+  title       String
+  description String?
+  eventDate   DateTime
+  priceLimit  Float?
+  status      EventStatus @default(DRAFT)
+  revealDate  DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  
+  // Настройки
+  allowWishlist Boolean @default(true)
+  allowExclusions Boolean @default(true)
+  notificationsEnabled Boolean @default(true)
+  
+  // Премиум фичи (для будущего)
+  isPremium   Boolean   @default(false)
+  themeId     String?
+  
+  creatorId   String
+  creator     User      @relation(fields: [creatorId], references: [id], onDelete: Cascade)
+  
+  participants SecretSantaParticipant[]
+  pairs        SecretSantaPair[]
+  
+  @@index([creatorId])
+  @@index([status])
+}
+
+enum EventStatus {
+  DRAFT       // Создается
+  OPEN        // Открыт для регистрации
+  DRAWING     // Идет жеребьевка
+  ACTIVE      // Активен, пары распределены
+  REVEALED    // Раскрыты все пары
+  COMPLETED   // Завершен
+  CANCELLED   // Отменен
+}
+
+model SecretSantaParticipant {
+  id          String    @id @default(cuid())
+  eventId     String
+  event       SecretSantaEvent @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  // Статус участника
+  status      ParticipantStatus @default(PENDING)
+  joinedAt    DateTime  @default(now())
+  
+  // Вишлист участника для этого события
+  wishlistId  String?
+  wishlist    Wishlist? @relation(fields: [wishlistId], references: [id], onDelete: SetNull)
+  
+  // Исключения (кому не хотят дарить)
+  excludedUserIds String[] @default([])
+  
+  // Статус покупки
+  hasBought   Boolean   @default(false)
+  boughtAt    DateTime?
+  
+  giverPairs  SecretSantaPair[] @relation("Giver")
+  receiverPairs SecretSantaPair[] @relation("Receiver")
+  
+  @@unique([eventId, userId])
+  @@index([eventId])
+  @@index([userId])
+}
+
+enum ParticipantStatus {
+  PENDING     // Приглашен, не подтвердил
+  CONFIRMED   // Подтвердил участие
+  DECLINED    // Отказался
+  REMOVED     // Удален организатором
+}
+
+model SecretSantaPair {
+  id          String    @id @default(cuid())
+  eventId     String
+  event       SecretSantaEvent @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  
+  giverId     String
+  giver       SecretSantaParticipant @relation("Giver", fields: [giverId], references: [id], onDelete: Cascade)
+  
+  receiverId  String
+  receiver    SecretSantaParticipant @relation("Receiver", fields: [receiverId], references: [id], onDelete: Cascade)
+  
+  createdAt   DateTime  @default(now())
+  
+  // Для премиум: подсказки и статистика
+  hintsRevealed Int     @default(0)
+  lastHintAt    DateTime?
+  
+  @@unique([eventId, giverId])
+  @@unique([eventId, receiverId])
+  @@index([eventId])
 }

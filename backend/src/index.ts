@@ -7,6 +7,7 @@ import { wishlistRoutes } from './routes/wishlist.routes'
 import { parserRoutes } from './routes/parser.routes'
 import { reservationRoutes } from './routes/reservation.routes'
 import { historyRoutes } from './routes/history.routes'
+import { secretSantaRoutes } from './routes/secret-santa.routes'
 import { errorHandler } from './middleware/error.middleware'
 
 const app = new Hono()
@@ -45,6 +46,7 @@ app.route('/api/wishlists', wishlistRoutes)
 app.route('/api/parser', parserRoutes)
 app.route('/api/reservations', reservationRoutes)
 app.route('/api/history', historyRoutes)
+app.route('/api/secret-santa', secretSantaRoutes)
 
 // Error handling
 app.onError(errorHandler)
