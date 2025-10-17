@@ -54,6 +54,24 @@ const router = createRouter({
       path: '/:pathMatch(.*)*',
       redirect: '/home',
     },
+    {
+      path: '/secret-santa',
+      name: 'secret-santa',
+      component: () => import('../views/secret-santa/SecretSantaHome.vue'),
+      meta: { requiresAuth: true, showBottomNav: true },
+    },
+    {
+      path: '/secret-santa/create',
+      name: 'secret-santa-create',
+      component: () => import('../views/secret-santa/SecretSantaCreate.vue'),
+      meta: { requiresAuth: true },
+    },
+    {
+      path: '/secret-santa/:id',
+      name: 'secret-santa-detail',
+      component: () => import('../views/secret-santa/SecretSantaDetail.vue'),
+      meta: { requiresAuth: true },
+    },
   ],
 });
 

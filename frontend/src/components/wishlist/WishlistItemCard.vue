@@ -38,7 +38,7 @@ function handleUnreserve(item: WishlistItem) {
 }
 
 // Заглушка для изображения
-const placeholderImage = '/images/empty.webp';
+const placeholderImage = '/media/empty.webp';
 
 // Обработчик ошибки загрузки изображения
 function handleImageError(event: Event) {

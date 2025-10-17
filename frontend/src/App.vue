@@ -86,14 +86,24 @@ onMounted(() => {
     // Обрабатываем startapp параметр
     const startParam = tg.initDataUnsafe?.start_param;
     if (startParam) {
-      // Если есть токен - сразу переходим
       if (authStore.token) {
-        router.push(`/wishlist/${startParam}`);
+        // Проверяем тип ссылки
+        if (startParam.startsWith('ss_')) {
+          // Secret Santa event
+          const eventId = startParam.substring(3);
+          router.push(`/secret-santa/${eventId}`);
+        } else {
+          // Wishlist
+          router.push(`/wishlist/${startParam}`);
+        }
       } else {
-        // Иначе сохраняем куда идти после авторизации
         router.push({
           name: 'login',
-          query: { redirect: `/wishlist/${startParam}` },
+          query: {
+            redirect: startParam.startsWith('ss_')
+              ? `/secret-santa/${startParam.substring(3)}`
+              : `/wishlist/${startParam}`,
+          },
         });
       }
     }

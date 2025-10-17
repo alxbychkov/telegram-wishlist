@@ -7,7 +7,7 @@ defineProps<{
 <template>
   <div class="top-bar">
     <div class="app-logo">
-      <img src="/images/WC_LOGO.webp" alt="WishClaimr" />
+      <img src="/media/WC_LOGO.webp" alt="WishClaimr" />
     </div>
   </div>
 </template>

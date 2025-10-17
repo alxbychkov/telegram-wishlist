@@ -36,13 +36,15 @@ export default {
     favorites: 'Избранное',
     explore: 'История',
     profile: 'Профиль',
+    "secret-santa": 'Санта',
   },
 
   home: {
     title: 'Мои вишлисты',
     create: 'Создать вишлист',
     empty: 'У вас пока нет вишлистов',
-    emptyDescription: 'Создайте свой первый вишлист и добавьте туда желаемые подарки',
+    emptyDescription:
+      'Создайте свой первый вишлист и добавьте туда желаемые подарки',
     items: {
       one: 'подарок',
       few: 'подарка',
@@ -62,7 +64,8 @@ export default {
     deleteConfirm: 'Удалить вишлист навсегда? Это действие нельзя отменить.',
     deleted: 'Вишлист удален',
     notFound: 'Вишлист не найден',
-    notFoundDescription: 'Проверьте правильность ссылки или попросите владельца поделиться заново',
+    notFoundDescription:
+      'Проверьте правильность ссылки или попросите владельца поделиться заново',
     title: 'Название',
     titlePlaceholder: 'Например: День рождения 2025',
     description: 'Описание',
@@ -77,7 +80,8 @@ export default {
     emptyGuest: 'Пока нет подарков',
     emptyGuestDescription: 'Подождите, пока владелец добавит подарки',
     dangerZone: 'Опасная зона',
-    dangerZoneDescription: 'Удаление вишлиста необратимо. Все подарки и бронирования будут удалены.',
+    dangerZoneDescription:
+      'Удаление вишлиста необратимо. Все подарки и бронирования будут удалены.',
   },
 
   item: {
@@ -107,13 +111,14 @@ export default {
     parseError: 'Не удалось получить данные по ссылке',
     link: 'Ссылка',
     urlError: 'Введите URL',
-    productLink: 'Ссылка на товар'
+    productLink: 'Ссылка на товар',
   },
 
   favorites: {
     title: 'Выбранные подарки',
     empty: 'У вас нет забронированных подарков',
-    emptyDescription: 'Когда вы забронируете подарок из чьего-то вишлиста, он появится здесь',
+    emptyDescription:
+      'Когда вы забронируете подарок из чьего-то вишлиста, он появится здесь',
     unreserveConfirm: 'Отменить бронирование этого подарка?',
     unreserveError: 'Ошибка при отмене бронирования',
   },
@@ -123,11 +128,12 @@ export default {
     sectionTitle: 'Просмотренные вишлисты',
     sectionDescription: 'Вишлисты, на которые вы переходили по ссылке',
     empty: 'История пуста',
-    emptyDescription: 'Здесь будут отображаться вишлисты, которые вы просматривали',
+    emptyDescription:
+      'Здесь будут отображаться вишлисты, которые вы просматривали',
     today: 'Сегодня',
     yesterday: 'Вчера',
     daysAgo: '{count} дн. назад',
-    anonimous: 'Аноним'
+    anonimous: 'Аноним',
   },
 
   profile: {
@@ -155,4 +161,91 @@ export default {
     notFound: 'Не найдено',
     validation: 'Ошибка валидации',
   },
-}
+  secretSanta: {
+    title: 'Тайный Санта',
+    myEvents: 'Мои события',
+    create: 'Создать событие',
+    join: 'Присоединиться',
+    participants: 'Участники',
+    participantsCount: '{count} участников',
+    status: {
+      DRAFT: 'Черновик',
+      OPEN: 'Открыто',
+      DRAWING: 'Жеребьевка',
+      ACTIVE: 'Активно',
+      REVEALED: 'Раскрыто',
+      COMPLETED: 'Завершено',
+      CANCELLED: 'Отменено',
+    },
+
+    // Создание события
+    newEvent: 'Новое событие',
+    eventTitle: 'Название события',
+    eventTitlePlaceholder: 'Например: Тайный Санта 2025',
+    eventDescription: 'Описание',
+    eventDescriptionPlaceholder: 'Добавьте детали события...',
+    eventDate: 'Дата события',
+    priceLimit: 'Лимит цены (₽)',
+    priceLimitPlaceholder: 'Например: 1000',
+    allowWishlist: 'Разрешить вишлисты',
+    allowWishlistHint: 'Участники смогут прикрепить свои вишлисты',
+    allowExclusions: 'Разрешить исключения',
+    allowExclusionsHint: 'Участники смогут указать кому не хотят дарить',
+
+    // Детали события
+    eventDetails: 'Детали события',
+    organizer: 'Организатор',
+    shareEvent: 'Поделиться событием',
+    linkCopied: 'Ссылка скопирована',
+
+    // Участники
+    participantsList: 'Список участников',
+    waiting: 'Ожидание участников',
+    waitingDescription: 'Поделитесь ссылкой с друзьями',
+    youAreParticipant: 'Вы участвуете',
+    confirmParticipation: 'Подтвердить участие',
+
+    // Настройки участника
+    mySettings: 'Мои настройки',
+    myWishlist: 'Мой вишлист',
+    selectWishlist: 'Выбрать вишлист',
+    noWishlist: 'Без вишлиста',
+    exclusions: 'Исключения',
+    exclusionsDescription: 'Выберите участников, которым вы не хотите дарить',
+    noExclusions: 'Нет исключений',
+
+    // Жеребьевка
+    readyToDraw: 'Готово к жеребьевке',
+    drawPairs: 'Провести жеребьевку',
+    drawingInProgress: 'Идет жеребьевка...',
+    drawSuccess: 'Жеребьевка проведена!',
+    drawError: 'Ошибка жеребьевки',
+    minParticipants: 'Минимум 3 участника',
+
+    // Результат
+    yourRecipient: 'Вы дарите подарок',
+    recipientWishlist: 'Вишлист получателя',
+    openWishlist: 'Открыть вишлист',
+    markAsBought: 'Отметить как купленный',
+    marked: '✓ Отмечено',
+    giftStatus: 'Статус подарка',
+    notBought: 'Не куплен',
+    bought: 'Куплен',
+
+    // Статистика
+    statistics: 'Статистика',
+    totalParticipants: 'Всего участников',
+    boughtGifts: 'Куплено подарков',
+
+    // Пустые состояния
+    noEvents: 'У вас нет событий',
+    noEventsDescription:
+      'Создайте событие Тайного Санты или присоединитесь к существующему',
+
+    // Ошибки
+    joinError: 'Ошибка при присоединении',
+    alreadyParticipant: 'Вы уже участник',
+    eventNotOpen: 'Событие не принимает участников',
+    drawFailed: 'Не удалось провести жеребьевку с текущими исключениями',
+  },
+};

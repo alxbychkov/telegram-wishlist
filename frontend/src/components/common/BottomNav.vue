@@ -1,43 +1,49 @@
 <script setup lang="ts">
-import { computed } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
-import { telegram } from '../../utils/telegram'
+import { computed } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
+import { telegram } from '../../utils/telegram';
 
-const route = useRoute()
-const router = useRouter()
+const route = useRoute();
+const router = useRouter();
 
 const navItems = [
   {
     name: 'home',
     icon: '🎁',
     label: 'Мои',
-    path: '/home'
+    path: '/home',
   },
   {
     name: 'favorites',
     icon: '❤️',
     label: 'Избранное',
-    path: '/favorites'
+    path: '/favorites',
+  },
+  {
+    name: 'secret-santa',
+    icon: '🎅',
+    label: 'Santa',
+    path: '/secret-santa',
   },
   {
     name: 'explore',
     icon: '🔍',
     label: 'Найти',
-    path: '/explore'
+    path: '/explore',
   },
   {
     name: 'profile',
     icon: '👤',
     label: 'Профиль',
-    path: '/profile'
-  }
-]
+    path: '/profile',
+  },
+];
 
-const currentRoute = computed(() => route.name)
+const currentRoute = computed(() => route.name);
 
 function navigateTo(path: string) {
-  telegram.impactOccurred('light')
-  router.push(path)
+  telegram.impactOccurred('light');
+  router.push(path);
 }
 </script>
 

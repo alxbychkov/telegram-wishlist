@@ -36,6 +36,7 @@ export default {
     favorites: 'Favorites',
     explore: 'History',
     profile: 'Profile',
+    "secret-santa": 'Santa',
   },
 
   home: {
@@ -53,8 +54,8 @@ export default {
 
   wishlist: {
     sawWishlist: 'See my wishlist 🎁',
-    wishlist: "Wishlist",
-    name: "Wishlist Name",
+    wishlist: 'Wishlist',
+    name: 'Wishlist Name',
     new: 'New Wishlist',
     edit: 'Edit',
     settings: 'Wishlist Settings',
@@ -77,7 +78,8 @@ export default {
     emptyGuest: 'No gifts yet',
     emptyGuestDescription: 'Wait for the owner to add gifts',
     dangerZone: 'Danger Zone',
-    dangerZoneDescription: 'Deleting the wishlist is irreversible. All gifts and reservations will be deleted.',
+    dangerZoneDescription:
+      'Deleting the wishlist is irreversible. All gifts and reservations will be deleted.',
   },
 
   item: {
@@ -107,13 +109,14 @@ export default {
     parseError: 'Failed to fetch data from link',
     link: 'Link',
     urlError: 'Input URL',
-    productLink: 'Product link'
+    productLink: 'Product link',
   },
 
   favorites: {
     title: 'Favorites',
     empty: 'You have no reserved gifts',
-    emptyDescription: 'When you reserve a gift from someone\'s wishlist, it will appear here',
+    emptyDescription:
+      "When you reserve a gift from someone's wishlist, it will appear here",
     unreserveConfirm: 'Cancel reservation of this gift?',
     unreserveError: 'Error canceling reservation',
   },
@@ -127,7 +130,7 @@ export default {
     today: 'Today',
     yesterday: 'Yesterday',
     daysAgo: '{count}d ago',
-    anonimous: 'Anonymous'
+    anonimous: 'Anonymous',
   },
 
   profile: {
@@ -155,4 +158,81 @@ export default {
     notFound: 'Not found',
     validation: 'Validation error',
   },
-}
+  secretSanta: {
+    title: 'Secret Santa',
+    myEvents: 'My Events',
+    create: 'Create Event',
+    join: 'Join',
+    participants: 'Participants',
+    participantsCount: '{count} participants',
+    status: {
+      DRAFT: 'Draft',
+      OPEN: 'Open',
+      DRAWING: 'Drawing',
+      ACTIVE: 'Active',
+      REVEALED: 'Revealed',
+      COMPLETED: 'Completed',
+      CANCELLED: 'Cancelled',
+    },
+
+    newEvent: 'New Event',
+    eventTitle: 'Event Title',
+    eventTitlePlaceholder: 'e.g., Secret Santa 2025',
+    eventDescription: 'Description',
+    eventDescriptionPlaceholder: 'Add event details...',
+    eventDate: 'Event Date',
+    priceLimit: 'Price Limit (₽)',
+    priceLimitPlaceholder: 'e.g., 1000',
+    allowWishlist: 'Allow Wishlists',
+    allowWishlistHint: 'Participants can attach their wishlists',
+    allowExclusions: 'Allow Exclusions',
+    allowExclusionsHint: "Participants can specify who they don't want to gift",
+
+    eventDetails: 'Event Details',
+    organizer: 'Organizer',
+    shareEvent: 'Share Event',
+    linkCopied: 'Link Copied',
+
+    participantsList: 'Participants List',
+    waiting: 'Waiting for Participants',
+    waitingDescription: 'Share the link with friends',
+    youAreParticipant: 'You are participating',
+    confirmParticipation: 'Confirm Participation',
+
+    mySettings: 'My Settings',
+    myWishlist: 'My Wishlist',
+    selectWishlist: 'Select Wishlist',
+    noWishlist: 'No Wishlist',
+    exclusions: 'Exclusions',
+    exclusionsDescription: "Select participants you don't want to gift",
+    noExclusions: 'No Exclusions',
+
+    readyToDraw: 'Ready to Draw',
+    drawPairs: 'Draw Pairs',
+    drawingInProgress: 'Drawing in progress...',
+    drawSuccess: 'Drawing completed!',
+    drawError: 'Drawing error',
+    minParticipants: 'Minimum 3 participants',
+
+    yourRecipient: 'You are gifting to',
+    recipientWishlist: "Recipient's Wishlist",
+    openWishlist: 'Open Wishlist',
+    markAsBought: 'Mark as Bought',
+    marked: '✓ Marked',
+    giftStatus: 'Gift Status',
+    notBought: 'Not Bought',
+    bought: 'Bought',
+
+    statistics: 'Statistics',
+    totalParticipants: 'Total Participants',
+    boughtGifts: 'Gifts Bought',
+
+    noEvents: 'You have no events',
+    noEventsDescription: 'Create a Secret Santa event or join an existing one',
+
+    joinError: 'Error joining',
+    alreadyParticipant: 'Already a participant',
+    eventNotOpen: 'Event is not accepting participants',
+    drawFailed: 'Unable to draw with current exclusions',
+  },
+};
