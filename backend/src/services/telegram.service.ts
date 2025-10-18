@@ -76,7 +76,9 @@ class TelegramService {
 
   getBot() {
     return this.bot;
-  } // Отправка уведомления пользователю
+  }
+
+  // Отправка уведомления пользователю
   async sendNotification(telegramId: number, message: string, options?: any) {
     if (!this.bot) return;
 
@@ -132,6 +134,92 @@ class TelegramService {
     await this.sendNotification(telegramId, message, {
       parse_mode: 'Markdown',
     });
+  }
+
+  private setupPaymentHandlers() {
+    if (!this.bot) return;
+
+    // Обработка pre_checkout запроса
+    this.bot.on('pre_checkout_query', async (query) => {
+      try {
+        // Всегда подтверждаем платеж (можно добавить валидацию)
+        await this.bot!.answerPreCheckoutQuery(query.id, true);
+      } catch (error) {
+        console.error('Pre-checkout error:', error);
+        await this.bot!.answerPreCheckoutQuery(query.id, false, {
+          error_message: 'Payment processing error',
+        });
+      }
+    });
+
+    // Обработка успешного платежа
+    this.bot.on('successful_payment', async (msg) => {
+      try {
+        const payment = msg.successful_payment;
+        const chatId = msg.chat.id;
+
+        console.log('Payment received:', {
+          userId: msg.from?.id,
+          amount: payment?.total_amount,
+          currency: payment?.currency,
+          payload: payment?.invoice_payload,
+        });
+
+        // Отправляем благодарность
+        await this.bot!.sendMessage(
+          chatId,
+          `✨ Спасибо за поддержку!\n\n` +
+            `Ваш донат ${payment?.total_amount} ⭐ очень важен для развития проекта! 🙏\n\n` +
+            `С уважением,\nКоманда WishClaimr ❤️`,
+          {
+            parse_mode: 'Markdown',
+          }
+        );
+
+        // TODO: Сохранить информацию о платеже в БД
+        // TODO: Отправить уведомление автору
+      } catch (error) {
+        console.error('Payment success handler error:', error);
+      }
+    });
+  }
+
+  // Создание инвойса для донатов
+  async createDonationInvoice(
+    chatId: number,
+    amount: number,
+    description: string
+  ): Promise<string> {
+    if (!this.bot) throw new Error('Bot not initialized');
+
+    try {
+      const invoice = await this.bot.sendInvoice(
+        chatId,
+        'Поддержать автора ⭐',
+        description,
+        `donation_${amount}_${Date.now()}`, // payload
+        '', // provider_token (пустой для Stars)
+        'XTR', // currency - Telegram Stars
+        [
+          {
+            label: `${amount} ⭐`,
+            amount: amount,
+          },
+        ],
+        {
+          need_name: false,
+          need_phone_number: false,
+          need_email: false,
+          need_shipping_address: false,
+          is_flexible: false,
+        }
+      );
+
+      return invoice.message_id.toString();
+    } catch (error) {
+      console.error('Create invoice error:', error);
+      throw error;
+    }
   }
 }
 

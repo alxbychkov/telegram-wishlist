@@ -1,135 +1,137 @@
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
-import { useLocale } from '../../composables/useLocale'
-import { secretSantaApi } from '../../api/secret-santa.api'
-import { wishlistApi } from '../../api/wishlist.api'
-import { telegram } from '../../utils/telegram'
-import TopBar from '../../components/common/TopBar.vue'
-import LoadingSpinner from '../../components/common/LoadingSpinner.vue'
-import type { 
-  SecretSantaEventDetail, 
-  SecretSantaParticipant,
-  UpdateParticipantDto 
-} from '../../types/secret-santa'
-import { EventStatus, ParticipantStatus } from '../../types/secret-santa'
-import type { Wishlist } from '../../types'
+import { ref, computed, onMounted } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
+import { useLocale } from '../../composables/useLocale';
+import { secretSantaApi } from '../../api/secret-santa.api';
+import { wishlistApi } from '../../api/wishlist.api';
+import { telegram } from '../../utils/telegram';
+import LoadingSpinner from '../../components/common/LoadingSpinner.vue';
+import SecretSantaShareButton from '../../components/secret-santa/SecretSantaShareButton.vue';
 
-const route = useRoute()
-const router = useRouter()
-const { t } = useLocale()
+import type {
+  SecretSantaEventDetail,
+  UpdateParticipantDto,
+} from '../../types/secret-santa';
+import { EventStatus, ParticipantStatus } from '../../types/secret-santa';
+import type { Wishlist } from '../../types';
 
-const eventId = route.params.id as string
-const event = ref<SecretSantaEventDetail | null>(null)
-const isCreator = ref(false)
-const myPair = ref<any>(null)
-const isLoading = ref(false)
+const route = useRoute();
+const router = useRouter();
+const { t } = useLocale();
 
-const showSettingsModal = ref(false)
-const showWishlistModal = ref(false)
-const showExclusionsModal = ref(false)
+const eventId = route.params.id as string;
+const event = ref<SecretSantaEventDetail | null>(null);
+const isCreator = ref(false);
+const myPair = ref<any>(null);
+const isLoading = ref(false);
 
-const myWishlists = ref<Wishlist[]>([])
-const selectedWishlistId = ref<string | undefined>(undefined)
-const selectedExclusions = ref<string[]>([])
+const showSettingsModal = ref(false);
+const showWishlistModal = ref(false);
+const showExclusionsModal = ref(false);
+
+const myWishlists = ref<Wishlist[]>([]);
+const selectedWishlistId = ref<string | undefined>(undefined);
+const selectedExclusions = ref<string[]>([]);
 
 const myParticipation = computed(() => {
-  if (!event.value) return null
-  return event.value.participants.find(p => p.user.id === telegram.user?.id.toString())
-})
+  if (!event.value) return null;
+  return event.value.participants.find(
+    (p) => p.user.id === telegram.user?.id.toString()
+  );
+});
 
 const canDraw = computed(() => {
-  if (!event.value || !isCreator.value) return false
-  if (event.value.status !== EventStatus.DRAFT && event.value.status !== EventStatus.OPEN) return false
-  return event.value.participants.filter(p => p.status === ParticipantStatus.CONFIRMED).length >= 3
-})
+  if (!event.value || !isCreator.value) return false;
+  if (
+    event.value.status !== EventStatus.DRAFT &&
+    event.value.status !== EventStatus.OPEN
+  )
+    return false;
+  return (
+    event.value.participants.filter(
+      (p) => p.status === ParticipantStatus.CONFIRMED
+    ).length >= 3
+  );
+});
 
 const isActive = computed(() => {
-  return event.value?.status === EventStatus.ACTIVE
-})
+  return event.value?.status === EventStatus.ACTIVE;
+});
 
 onMounted(async () => {
-  await loadEvent()
+  await loadEvent();
   if (event.value?.allowWishlist) {
-    await loadMyWishlists()
+    await loadMyWishlists();
   }
-})
+});
 
 async function loadEvent() {
-  isLoading.value = true
+  isLoading.value = true;
   try {
-    const response = await secretSantaApi.getEvent(eventId)
-    event.value = response.event
-    isCreator.value = response.isCreator
-    myPair.value = response.myPair
-    
+    const response = await secretSantaApi.getEvent(eventId);
+    event.value = response.event;
+    isCreator.value = response.isCreator;
+    myPair.value = response.myPair;
+
     if (myParticipation.value) {
-      selectedWishlistId.value = myParticipation.value.wishlistId || undefined
-      selectedExclusions.value = [...myParticipation.value.excludedUserIds]
+      selectedWishlistId.value = myParticipation.value.wishlistId || undefined;
+      selectedExclusions.value = [...myParticipation.value.excludedUserIds];
     }
   } catch (err: any) {
-    console.error('Load event error:', err)
-    telegram.notificationOccurred('error')
+    console.error('Load event error:', err);
+    telegram.notificationOccurred('error');
     if (err.response?.status === 404 || err.response?.status === 403) {
-      await telegram.showAlert(t('errors.notFound'))
-      router.push('/secret-santa')
+      await telegram.showAlert(t('errors.notFound'));
+      router.push('/secret-santa');
     }
   } finally {
-    isLoading.value = false
+    isLoading.value = false;
   }
 }
 
 async function loadMyWishlists() {
   try {
-    const response = await wishlistApi.getMyWishlists()
-    myWishlists.value = response.wishlists
+    const response = await wishlistApi.getMyWishlists();
+    myWishlists.value = response.wishlists;
   } catch (err) {
-    console.error('Load wishlists error:', err)
+    console.error('Load wishlists error:', err);
   }
 }
 
 async function handleDraw() {
-  const confirmed = await telegram.showConfirm(t('secretSanta.drawPairs') + '?')
-  if (!confirmed) return
+  const confirmed = await telegram.showConfirm(
+    t('secretSanta.drawPairs') + '?'
+  );
+  if (!confirmed) return;
 
-  isLoading.value = true
+  isLoading.value = true;
   try {
-    await secretSantaApi.drawEvent(eventId)
-    telegram.notificationOccurred('success')
-    await telegram.showAlert(t('secretSanta.drawSuccess'))
-    await loadEvent()
+    await secretSantaApi.drawEvent(eventId);
+    telegram.notificationOccurred('success');
+    await telegram.showAlert(t('secretSanta.drawSuccess'));
+    await loadEvent();
   } catch (err: any) {
-    console.error('Draw error:', err)
-    telegram.notificationOccurred('error')
-    await telegram.showAlert(err.response?.data?.error || t('secretSanta.drawError'))
+    console.error('Draw error:', err);
+    telegram.notificationOccurred('error');
+    await telegram.showAlert(
+      err.response?.data?.error || t('secretSanta.drawError')
+    );
   } finally {
-    isLoading.value = false
-  }
-}
-
-async function handleShareEvent() {
-  const shareUrl = `${window.location.origin}/secret-santa/${eventId}`
-  
-  try {
-    await navigator.clipboard.writeText(shareUrl)
-    telegram.notificationOccurred('success')
-    // Показываем временное уведомление
-    const originalText = t('secretSanta.shareEvent')
-    await telegram.showAlert(t('secretSanta.linkCopied'))
-  } catch (err) {
-    console.error('Copy error:', err)
+    isLoading.value = false;
   }
 }
 
 async function handleJoinEvent() {
   try {
-    await secretSantaApi.joinEvent(eventId)
-    telegram.notificationOccurred('success')
-    await loadEvent()
+    await secretSantaApi.joinEvent(eventId);
+    telegram.notificationOccurred('success');
+    await loadEvent();
   } catch (err: any) {
-    console.error('Join error:', err)
-    telegram.notificationOccurred('error')
-    await telegram.showAlert(err.response?.data?.error || t('secretSanta.joinError'))
+    console.error('Join error:', err);
+    telegram.notificationOccurred('error');
+    await telegram.showAlert(
+      err.response?.data?.error || t('secretSanta.joinError')
+    );
   }
 }
 
@@ -137,60 +139,66 @@ async function handleSaveSettings() {
   const dto: UpdateParticipantDto = {
     wishlistId: selectedWishlistId.value,
     excludedUserIds: selectedExclusions.value,
-  }
+  };
 
   try {
-    await secretSantaApi.updateParticipant(eventId, dto)
-    telegram.notificationOccurred('success')
-    showSettingsModal.value = false
-    await loadEvent()
+    await secretSantaApi.updateParticipant(eventId, dto);
+    telegram.notificationOccurred('success');
+    showSettingsModal.value = false;
+    await loadEvent();
   } catch (err: any) {
-    console.error('Update error:', err)
-    telegram.notificationOccurred('error')
-    await telegram.showAlert(err.response?.data?.error || t('errors.generic'))
+    console.error('Update error:', err);
+    telegram.notificationOccurred('error');
+    await telegram.showAlert(err.response?.data?.error || t('errors.generic'));
   }
 }
 
 async function handleMarkAsBought() {
-  const confirmed = await telegram.showConfirm(t('secretSanta.markAsBought') + '?')
-  if (!confirmed) return
+  const confirmed = await telegram.showConfirm(
+    t('secretSanta.markAsBought') + '?'
+  );
+  if (!confirmed) return;
 
   try {
-    await secretSantaApi.markAsBought(eventId)
-    telegram.notificationOccurred('success')
-    await loadEvent()
+    await secretSantaApi.markAsBought(eventId);
+    telegram.notificationOccurred('success');
+    await loadEvent();
   } catch (err) {
-    console.error('Mark bought error:', err)
-    telegram.notificationOccurred('error')
+    console.error('Mark bought error:', err);
+    telegram.notificationOccurred('error');
   }
 }
 
 function openWishlist(slug: string) {
-  telegram.impactOccurred('light')
-  router.push(`/wishlist/${slug}`)
+  telegram.impactOccurred('light');
+  router.push(`/wishlist/${slug}`);
 }
 
 function formatDate(date: string): string {
   return new Date(date).toLocaleDateString('ru-RU', {
     day: 'numeric',
     month: 'long',
-    year: 'numeric'
-  })
+    year: 'numeric',
+  });
 }
 
 function toggleExclusion(userId: string) {
-  const index = selectedExclusions.value.indexOf(userId)
+  const index = selectedExclusions.value.indexOf(userId);
   if (index > -1) {
-    selectedExclusions.value.splice(index, 1)
+    selectedExclusions.value.splice(index, 1);
   } else {
-    selectedExclusions.value.push(userId)
+    selectedExclusions.value.push(userId);
   }
 }
 </script>
 
 <template>
   <div class="page">
-    <TopBar :title="event?.title || t('secretSanta.eventDetails')" />
+    <div class="page-header">
+      <h1 class="page-title">
+        {{ event?.title || t('secretSanta.eventDetails') }}
+      </h1>
+    </div>
 
     <div class="page-content">
       <LoadingSpinner v-if="isLoading && !event" />
@@ -199,7 +207,10 @@ function toggleExclusion(userId: string) {
         <!-- Event Info Card -->
         <div class="event-info-card">
           <div class="event-info-header">
-            <div class="event-status-badge" :class="`status-${event.status.toLowerCase()}`">
+            <div
+              class="event-status-badge"
+              :class="`status-${event.status.toLowerCase()}`"
+            >
               {{ t(`secretSanta.status.${event.status}`) }}
             </div>
           </div>
@@ -211,54 +222,66 @@ function toggleExclusion(userId: string) {
           <div class="event-details">
             <div class="detail-item">
               <span class="detail-icon">👤</span>
-              <span class="detail-label">{{ t('secretSanta.organizer') }}:</span>
-              <span class="detail-value">{{ event.creator.firstName || event.creator.username }}</span>
+              <span class="detail-label"
+                >{{ t('secretSanta.organizer') }}:</span
+              >
+              <span class="detail-value">{{
+                event.creator.firstName || event.creator.username
+              }}</span>
             </div>
 
             <div class="detail-item">
               <span class="detail-icon">📅</span>
-              <span class="detail-label">{{ t('secretSanta.eventDate') }}:</span>
-              <span class="detail-value">{{ formatDate(event.eventDate) }}</span>
+              <span class="detail-label"
+                >{{ t('secretSanta.eventDate') }}:</span
+              >
+              <span class="detail-value">{{
+                formatDate(event.eventDate)
+              }}</span>
             </div>
 
             <div v-if="event.priceLimit" class="detail-item">
               <span class="detail-icon">💰</span>
-              <span class="detail-label">{{ t('secretSanta.priceLimit') }}:</span>
+              <span class="detail-label"
+                >{{ t('secretSanta.priceLimit') }}:</span
+              >
               <span class="detail-value">{{ event.priceLimit }}₽</span>
             </div>
 
             <div class="detail-item">
               <span class="detail-icon">👥</span>
-              <span class="detail-label">{{ t('secretSanta.participants') }}:</span>
+              <span class="detail-label"
+                >{{ t('secretSanta.participants') }}:</span
+              >
               <span class="detail-value">{{ event.participants.length }}</span>
             </div>
           </div>
 
-          <div class="event-actions">
-            <button 
-              v-if="isCreator"
-              class="btn btn-secondary btn-sm"
-              @click="handleShareEvent"
-            >
-              {{ t('secretSanta.shareEvent') }}
-            </button>
+          <div v-if="isCreator" class="event-actions">
+            <SecretSantaShareButton
+              :event-id="event.id"
+              :event-title="event.title"
+            />
           </div>
         </div>
 
         <!-- My Pair (если жеребьевка проведена) -->
         <div v-if="isActive && myPair" class="my-pair-card">
           <h3 class="section-title">{{ t('secretSanta.yourRecipient') }}</h3>
-          
+
           <div class="recipient-info">
             <div class="recipient-avatar">
               {{ myPair.receiver.user.firstName?.charAt(0) || '?' }}
             </div>
             <div class="recipient-details">
               <div class="recipient-name">
-                {{ myPair.receiver.user.firstName || myPair.receiver.user.username }}
+                {{
+                  myPair.receiver.user.firstName ||
+                  myPair.receiver.user.username
+                }}
               </div>
               <div v-if="myPair.receiver.wishlist" class="recipient-wishlist">
-                <button 
+                <button
                   class="btn btn-primary btn-sm"
                   @click="openWishlist(myPair.receiver.wishlist.slug)"
                 >
@@ -269,7 +292,7 @@ function toggleExclusion(userId: string) {
           </div>
 
           <div class="gift-status">
-            <button 
+            <button
               v-if="!myParticipation?.hasBought"
               class="btn btn-secondary btn-block"
               @click="handleMarkAsBought"
@@ -288,12 +311,16 @@ function toggleExclusion(userId: string) {
 
           <div class="setting-item" v-if="event.allowWishlist">
             <div class="setting-info">
-              <span class="setting-label">{{ t('secretSanta.myWishlist') }}</span>
+              <span class="setting-label">{{
+                t('secretSanta.myWishlist')
+              }}</span>
               <span class="setting-value">
-                {{ myParticipation.wishlist?.title || t('secretSanta.noWishlist') }}
+                {{
+                  myParticipation.wishlist?.title || t('secretSanta.noWishlist')
+                }}
               </span>
             </div>
-            <button 
+            <button
               class="btn btn-secondary btn-sm"
               @click="showWishlistModal = true"
             >
@@ -303,12 +330,17 @@ function toggleExclusion(userId: string) {
 
           <div class="setting-item" v-if="event.allowExclusions">
             <div class="setting-info">
-              <span class="setting-label">{{ t('secretSanta.exclusions') }}</span>
+              <span class="setting-label">{{
+                t('secretSanta.exclusions')
+              }}</span>
               <span class="setting-value">
-                {{ myParticipation.excludedUserIds.length || t('secretSanta.noExclusions') }}
+                {{
+                  myParticipation.excludedUserIds.length ||
+                  t('secretSanta.noExclusions')
+                }}
               </span>
             </div>
-            <button 
+            <button
               class="btn btn-secondary btn-sm"
               @click="showExclusionsModal = true"
             >
@@ -320,12 +352,14 @@ function toggleExclusion(userId: string) {
         <!-- Participants List -->
         <div class="participants-section">
           <h3 class="section-title">
-            {{ t('secretSanta.participantsList') }} ({{ event.participants.length }})
+            {{ t('secretSanta.participantsList') }} ({{
+              event.participants.length
+            }})
           </h3>
 
           <ul class="participants-list">
-            <li 
-              v-for="participant in event.participants" 
+            <li
+              v-for="participant in event.participants"
               :key="participant.id"
               class="participant-item"
             >
@@ -336,11 +370,17 @@ function toggleExclusion(userId: string) {
                 <div class="participant-name">
                   {{ participant.user.firstName || participant.user.username }}
                 </div>
-                <div v-if="participant.hasBought && isActive" class="participant-status">
+                <div
+                  v-if="participant.hasBought && isActive"
+                  class="participant-status"
+                >
                   ✓ {{ t('secretSanta.bought') }}
                 </div>
               </div>
-              <div v-if="participant.wishlist" class="participant-wishlist-badge">
+              <div
+                v-if="participant.wishlist"
+                class="participant-wishlist-badge"
+              >
                 🎁
               </div>
             </li>
@@ -349,7 +389,7 @@ function toggleExclusion(userId: string) {
 
         <!-- Draw Button (только для создателя) -->
         <div v-if="isCreator && !isActive" class="draw-section">
-          <button 
+          <button
             class="btn btn-primary btn-block btn-lg"
             :disabled="!canDraw"
             @click="handleDraw"
@@ -363,7 +403,7 @@ function toggleExclusion(userId: string) {
 
         <!-- Join Button (если не участник) -->
         <div v-if="!myParticipation" class="join-section">
-          <button 
+          <button
             class="btn btn-primary btn-block btn-lg"
             @click="handleJoinEvent"
           >
@@ -377,11 +417,13 @@ function toggleExclusion(userId: string) {
           <div class="stats-grid">
             <div class="stat-item">
               <div class="stat-value">{{ event.participants.length }}</div>
-              <div class="stat-label">{{ t('secretSanta.totalParticipants') }}</div>
+              <div class="stat-label">
+                {{ t('secretSanta.totalParticipants') }}
+              </div>
             </div>
             <div class="stat-item">
               <div class="stat-value">
-                {{ event.participants.filter(p => p.hasBought).length }}
+                {{ event.participants.filter((p) => p.hasBought).length }}
               </div>
               <div class="stat-label">{{ t('secretSanta.boughtGifts') }}</div>
             </div>
@@ -389,7 +431,11 @@ function toggleExclusion(userId: string) {
         </div>
 
         <!-- Wishlist Selection Modal -->
-        <div v-if="showWishlistModal" class="modal-overlay" @click.self="showWishlistModal = false">
+        <div
+          v-if="showWishlistModal"
+          class="modal-overlay"
+          @click.self="showWishlistModal = false"
+        >
           <div class="modal">
             <div class="modal-header">
               <h2 class="modal-title">{{ t('secretSanta.selectWishlist') }}</h2>
@@ -407,16 +453,26 @@ function toggleExclusion(userId: string) {
               <button
                 v-for="wishlist in myWishlists"
                 :key="wishlist.id"
-                :class="['wishlist-option', { active: selectedWishlistId === wishlist.id }]"
+                :class="[
+                  'wishlist-option',
+                  { active: selectedWishlistId === wishlist.id },
+                ]"
                 @click="selectedWishlistId = wishlist.id"
               >
                 <span>{{ wishlist.title }}</span>
-                <span v-if="selectedWishlistId === wishlist.id" class="option-check">✓</span>
+                <span
+                  v-if="selectedWishlistId === wishlist.id"
+                  class="option-check"
+                  >✓</span
+                >
               </button>
             </div>
 
             <div class="modal-footer">
-              <button class="btn btn-secondary" @click="showWishlistModal = false">
+              <button
+                class="btn btn-secondary"
+                @click="showWishlistModal = false"
+              >
                 {{ t('common.cancel') }}
               </button>
               <button class="btn btn-primary" @click="handleSaveSettings">
@@ -427,32 +483,52 @@ function toggleExclusion(userId: string) {
         </div>
 
         <!-- Exclusions Modal -->
-        <div v-if="showExclusionsModal" class="modal-overlay" @click.self="showExclusionsModal = false">
+        <div
+          v-if="showExclusionsModal"
+          class="modal-overlay"
+          @click.self="showExclusionsModal = false"
+        >
           <div class="modal">
             <div class="modal-header">
               <h2 class="modal-title">{{ t('secretSanta.exclusions') }}</h2>
-              <p class="modal-description">{{ t('secretSanta.exclusionsDescription') }}</p>
+              <p class="modal-description">
+                {{ t('secretSanta.exclusionsDescription') }}
+              </p>
             </div>
 
             <div class="exclusions-list">
               <button
-                v-for="participant in event.participants.filter(p => p.user.id !== telegram.user?.id.toString())"
+                v-for="participant in event.participants.filter(
+                  (p) => p.user.id !== telegram.user?.id.toString()
+                )"
                 :key="participant.id"
-                :class="['exclusion-option', { active: selectedExclusions.includes(participant.user.id) }]"
+                :class="[
+                  'exclusion-option',
+                  { active: selectedExclusions.includes(participant.user.id) },
+                ]"
                 @click="toggleExclusion(participant.user.id)"
               >
                 <div class="exclusion-info">
                   <div class="exclusion-avatar">
                     {{ participant.user.firstName?.charAt(0) || '?' }}
                   </div>
-                  <span>{{ participant.user.firstName || participant.user.username }}</span>
+                  <span>{{
+                    participant.user.firstName || participant.user.username
+                  }}</span>
                 </div>
-                <span v-if="selectedExclusions.includes(participant.user.id)" class="option-check">✓</span>
+                <span
+                  v-if="selectedExclusions.includes(participant.user.id)"
+                  class="option-check"
+                  >✓</span
+                >
               </button>
             </div>
 
             <div class="modal-footer">
-              <button class="btn btn-secondary" @click="showExclusionsModal = false">
+              <button
+                class="btn btn-secondary"
+                @click="showExclusionsModal = false"
+              >
                 {{ t('common.cancel') }}
               </button>
               <button class="btn btn-primary" @click="handleSaveSettings">
@@ -571,7 +647,11 @@ function toggleExclusion(userId: string) {
 }
 
 .my-pair-card {
-  background: linear-gradient(135deg, rgba(var(--tg-theme-button-color-rgb, 36, 129, 204), 0.1) 0%, rgba(var(--tg-theme-button-color-rgb, 36, 129, 204), 0.05) 100%);
+  background: linear-gradient(
+    135deg,
+    rgba(var(--tg-theme-button-color-rgb, 36, 129, 204), 0.1) 0%,
+    rgba(var(--tg-theme-button-color-rgb, 36, 129, 204), 0.05) 100%
+  );
   border: 2px solid rgba(var(--tg-theme-button-color-rgb, 36, 129, 204), 0.3);
 }
 
@@ -586,7 +666,11 @@ function toggleExclusion(userId: string) {
   width: 60px;
   height: 60px;
   border-radius: 50%;
-  background: linear-gradient(135deg, var(--tg-theme-button-color) 0%, #1a6bb5 100%);
+  background: linear-gradient(
+    135deg,
+    var(--tg-theme-button-color) 0%,
+    #1a6bb5 100%
+  );
   display: flex;
   align-items: center;
   justify-content: center;
@@ -672,7 +756,11 @@ function toggleExclusion(userId: string) {
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  background: linear-gradient(135deg, var(--tg-theme-button-color) 0%, #1a6bb5 100%);
+  background: linear-gradient(
+    135deg,
+    var(--tg-theme-button-color) 0%,
+    #1a6bb5 100%
+  );
   display: flex;
   align-items: center;
   justify-content: center;
@@ -715,7 +803,11 @@ function toggleExclusion(userId: string) {
 }
 
 .statistics-card {
-  background: linear-gradient(135deg, rgba(59, 130, 246, 0.1) 0%, rgba(59, 130, 246, 0.05) 100%);
+  background: linear-gradient(
+    135deg,
+    rgba(59, 130, 246, 0.1) 0%,
+    rgba(59, 130, 246, 0.05) 100%
+  );
   border: 2px solid rgba(59, 130, 246, 0.3);
 }
 
@@ -797,7 +889,11 @@ function toggleExclusion(userId: string) {
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  background: linear-gradient(135deg, var(--tg-theme-button-color) 0%, #1a6bb5 100%);
+  background: linear-gradient(
+    135deg,
+    var(--tg-theme-button-color) 0%,
+    #1a6bb5 100%
+  );
   display: flex;
   align-items: center;
   justify-content: center;

@@ -4,6 +4,7 @@ import { useRouter } from 'vue-router';
 import { useAuthStore } from '../stores/auth';
 import { useLocale } from '../composables/useLocale';
 import { telegram } from '../utils/telegram';
+import DonationModal from '../components/donation/DonationModal.vue';
 
 const router = useRouter();
 const authStore = useAuthStore();
@@ -11,6 +12,7 @@ const { t, currentLocale, availableLocales, setLocale } = useLocale();
 
 const user = computed(() => authStore.user);
 const showLanguageModal = ref(false);
+const showDonationModal = ref(false);
 
 function handleLogout() {
   telegram.impactOccurred('medium');
@@ -23,6 +25,11 @@ function handleLanguageSelect(locale: string) {
   setLocale(locale);
   showLanguageModal.value = false;
   telegram.notificationOccurred('success');
+}
+
+function handleDonate() {
+  telegram.impactOccurred('light');
+  showDonationModal.value = true;
 }
 
 const currentLanguageName = computed(() => {
@@ -91,6 +98,12 @@ const currentLanguageName = computed(() => {
         </div>
       </div>
 
+      <!-- Donation Button -->
+      <button class="btn btn-donation btn-block" @click="handleDonate">
+        <span class="donation-icon">⭐</span>
+        <span>{{ t('donation.title') }}</span>
+      </button>
+
       <button class="btn btn-danger btn-block" @click="handleLogout">
         {{ t('profile.logout') }}
       </button>
@@ -132,6 +145,12 @@ const currentLanguageName = computed(() => {
         </div>
       </div>
     </div>
+
+    <!-- Donation Modal -->
+    <DonationModal
+      :show="showDonationModal"
+      @close="showDonationModal = false"
+    />
   </div>
 </template>
 
@@ -342,5 +361,41 @@ const currentLanguageName = computed(() => {
 .language-check {
   font-size: 20px;
   color: var(--tg-theme-button-color);
+}
+
+.btn-donation {
+  background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+  color: white;
+  box-shadow: 0 4px 15px rgba(251, 191, 36, 0.4);
+  margin-bottom: var(--spacing-md);
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-donation::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: -100%;
+  width: 30%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.4),
+    transparent
+  );
+  transform: translateY(-50%) skewX(-20deg);
+  animation: shimmer 3s infinite;
+}
+
+.btn-donation:active {
+  transform: scale(0.98);
+  box-shadow: 0 2px 8px rgba(251, 191, 36, 0.5);
+}
+
+.donation-icon {
+  font-size: 20px;
+  animation: sparkle 2s ease-in-out infinite;
 }
 </style>

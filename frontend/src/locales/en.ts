@@ -36,7 +36,7 @@ export default {
     favorites: 'Favorites',
     explore: 'History',
     profile: 'Profile',
-    "secret-santa": 'Santa',
+    'secret-santa': 'Santa',
   },
 
   home: {
@@ -234,5 +234,20 @@ export default {
     alreadyParticipant: 'Already a participant',
     eventNotOpen: 'Event is not accepting participants',
     drawFailed: 'Unable to draw with current exclusions',
+  },
+  donation: {
+    title: 'Support the Author',
+    description:
+      'Thank you for using WishClaimr! Your support helps develop the project ❤️',
+    amounts: {
+      small: 'Coffee ☕',
+      medium: 'Lunch 🍕',
+      large: 'Thank you! 🎉',
+    },
+    stars: '⭐',
+    processing: 'Opening payment form...',
+    success: 'Thank you for your support!',
+    error: 'Error creating payment',
+    cancel: 'Cancel',
   },
 };

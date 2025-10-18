@@ -4,7 +4,6 @@ import { useRouter } from 'vue-router';
 import { useLocale } from '../../composables/useLocale';
 import { secretSantaApi } from '../../api/secret-santa.api';
 import { telegram } from '../../utils/telegram';
-import TopBar from '../../components/common/TopBar.vue';
 import LoadingSpinner from '../../components/common/LoadingSpinner.vue';
 import EmptyState from '../../components/common/EmptyState.vue';
 import type { SecretSantaEvent } from '../../types/secret-santa';

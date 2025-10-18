@@ -36,7 +36,7 @@ export default {
     favorites: 'Избранное',
     explore: 'История',
     profile: 'Профиль',
-    "secret-santa": 'Санта',
+    'secret-santa': 'Санта',
   },
 
   home: {
@@ -247,5 +247,20 @@ export default {
     alreadyParticipant: 'Вы уже участник',
     eventNotOpen: 'Событие не принимает участников',
     drawFailed: 'Не удалось провести жеребьевку с текущими исключениями',
+  },
+  donation: {
+    title: 'Поддержать автора',
+    description:
+      'Спасибо за использование WishClaimr! Ваша поддержка помогает развивать проект ❤️',
+    amounts: {
+      small: 'Кофе ☕',
+      medium: 'Обед 🍕',
+      large: 'Спасибо! 🎉',
+    },
+    stars: '⭐',
+    processing: 'Открываем форму оплаты...',
+    success: 'Спасибо за поддержку!',
+    error: 'Ошибка при создании платежа',
+    cancel: 'Отмена',
   },
 };
