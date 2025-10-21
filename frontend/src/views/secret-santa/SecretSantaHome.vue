@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, onMounted } from 'vue';
+import { ref, onMounted, computed } from 'vue';
 import { useRouter } from 'vue-router';
 import { useLocale } from '../../composables/useLocale';
 import { secretSantaApi } from '../../api/secret-santa.api';
@@ -12,6 +12,8 @@ import { EventStatus } from '../../types/secret-santa';
 
 const router = useRouter();
 const { t } = useLocale();
+
+const isDev = computed(() => import.meta.env.DEV);
 
 const events = ref<SecretSantaEvent[]>([]);
 const isLoading = ref(false);
@@ -72,7 +74,7 @@ function formatDate(date: string): string {
       <h1 class="page-title">{{ $t('secretSanta.title') }}</h1>
     </div>
 
-    <div class="page-content">
+    <div v-if="!isDev" class="page-content">
       <button
         class="btn btn-primary btn-block create-btn"
         @click="handleCreate"
@@ -126,6 +128,18 @@ function formatDate(date: string): string {
           </div>
         </li>
       </ul>
+    </div>
+
+    <div v-else class="page-content">
+      <LoadingSpinner v-if="isLoading" />
+
+      <EmptyState v-else>
+        <template #icon>🎅</template>
+        <template #title>{{ t('common.indev') }}</template>
+        <template #description>
+          {{ t('secretSanta.noEventsDescription') }}
+        </template>
+      </EmptyState>
     </div>
   </div>
 </template>

@@ -14,6 +14,7 @@ export default {
     yes: 'Yes',
     no: 'No',
     empty: 'Empty',
+    indev: 'In development'
   },
 
   app: {
