@@ -179,6 +179,22 @@ class TelegramWebAppService {
     }
   }
 
+  // Invoice
+  public openInvoice(url: string, callback?: (status: string) => void) {
+    if (this.tg?.openInvoice) {
+      try {
+        this.tg.openInvoice(url, callback)
+      } catch (err) {
+        console.warn('openInvoice not available:', err)
+        // Fallback
+        this.openLink(url)
+      }
+    } else {
+      // Fallback для браузера
+      this.openLink(url)
+    }
+  }
+
   // App Control
   public close() {
     if (this.tg?.close) {

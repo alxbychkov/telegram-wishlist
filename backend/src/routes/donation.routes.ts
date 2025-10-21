@@ -8,4 +8,4 @@ export const donationRoutes = new Hono()
 
 donationRoutes.use('*', authenticate)
 
-donationRoutes.post('/', (c) => controller.createDonation(c))
+donationRoutes.post('/', (c) => controller.createInvoiceLink(c))

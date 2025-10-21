@@ -7,6 +7,7 @@ import { wishlistApi } from '../../api/wishlist.api';
 import { telegram } from '../../utils/telegram';
 import LoadingSpinner from '../../components/common/LoadingSpinner.vue';
 import SecretSantaShareButton from '../../components/secret-santa/SecretSantaShareButton.vue';
+import PremiumBadge from '../../components/common/PremiumBadge.vue';
 
 import type {
   SecretSantaEventDetail,
@@ -207,6 +208,8 @@ function toggleExclusion(userId: string) {
         <!-- Event Info Card -->
         <div class="event-info-card">
           <div class="event-info-header">
+            <PremiumBadge v-if="event.isPremium" size="md" />
+
             <div
               class="event-status-badge"
               :class="`status-${event.status.toLowerCase()}`"
@@ -543,20 +546,6 @@ function toggleExclusion(userId: string) {
 </template>
 
 <style scoped>
-.page {
-  min-height: 100vh;
-  padding-top: 80px;
-  padding-bottom: var(--spacing-md);
-}
-
-.in-telegram .page {
-  padding-top: 120px;
-}
-
-.page-content {
-  padding: 0 var(--spacing-md);
-}
-
 .event-info-card,
 .my-pair-card,
 .settings-card,
@@ -572,7 +561,9 @@ function toggleExclusion(userId: string) {
 
 .event-info-header {
   display: flex;
-  justify-content: flex-end;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--spacing-sm);
   margin-bottom: var(--spacing-md);
 }
 

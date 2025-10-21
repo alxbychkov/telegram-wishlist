@@ -6,6 +6,7 @@ import { secretSantaApi } from '../../api/secret-santa.api';
 import { telegram } from '../../utils/telegram';
 import LoadingSpinner from '../../components/common/LoadingSpinner.vue';
 import EmptyState from '../../components/common/EmptyState.vue';
+import PremiumBadge from '../../components/common/PremiumBadge.vue';
 import type { SecretSantaEvent } from '../../types/secret-santa';
 import { EventStatus } from '../../types/secret-santa';
 
@@ -98,7 +99,10 @@ function formatDate(date: string): string {
         >
           <div class="event-content">
             <div class="event-header">
-              <h3 class="event-title">{{ event.title }}</h3>
+              <div class="event-title-row">
+                <h3 class="event-title">{{ event.title }}</h3>
+                <PremiumBadge v-if="event.isPremium" size="sm" />
+              </div>
               <span :class="['event-status', getStatusColor(event.status)]">
                 {{ t(`secretSanta.status.${event.status}`) }}
               </span>
@@ -127,6 +131,19 @@ function formatDate(date: string): string {
 </template>
 
 <style scoped>
+.event-title-row {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  flex: 1;
+}
+
+.event-title {
+  font-size: 16px;
+  font-weight: 600;
+  margin: 0;
+}
+
 .create-btn {
   margin-bottom: var(--spacing-lg);
 }

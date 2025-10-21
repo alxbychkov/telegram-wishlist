@@ -1,42 +1,62 @@
 <script setup lang="ts">
-import { ref } from 'vue'
-import { useLocale } from '../../composables/useLocale'
-import { donationApi } from '../../api/donation.api'
-import { telegram } from '../../utils/telegram'
+import { ref } from 'vue';
+import { useLocale } from '../../composables/useLocale';
+import { donationApi } from '../../api/donation.api';
+import { telegram } from '../../utils/telegram';
 
 defineProps<{
-  show: boolean
-}>()
+  show: boolean;
+}>();
 
 const emit = defineEmits<{
-  close: []
-}>()
+  close: [];
+}>();
 
-const { t } = useLocale()
-const isProcessing = ref(false)
+const { t } = useLocale();
+const isProcessing = ref(false);
 
 const amounts = [
   { value: 10, label: t('donation.amounts.small'), emoji: '☕' },
   { value: 100, label: t('donation.amounts.medium'), emoji: '🍕' },
   { value: 500, label: t('donation.amounts.large'), emoji: '🎉' },
-]
+];
 
 async function handleDonate(amount: number) {
-  if (isProcessing.value) return
+  if (isProcessing.value) return;
 
-  telegram.impactOccurred('medium')
-  isProcessing.value = true
+  telegram.impactOccurred('medium');
+  isProcessing.value = true;
 
   try {
-    await donationApi.createDonation(amount)
-    telegram.notificationOccurred('success')
-    emit('close')
+    // Получаем данные инвойса с бэкенда
+    const invoiceData = await donationApi.createDonation(amount);
+
+    // Открываем нативное окно оплаты через Telegram WebApp API
+    if (telegram.instance?.openInvoice) {
+      telegram.instance.openInvoice(invoiceData.link, (status: string) => {
+        if (status === 'paid') {
+          telegram.notificationOccurred('success');
+          telegram.showAlert(t('donation.success'));
+        } else if (status === 'cancelled') {
+          telegram.notificationOccurred('warning');
+        } else if (status === 'failed') {
+          telegram.notificationOccurred('error');
+          telegram.showAlert(t('donation.error'));
+        }
+        emit('close');
+      });
+    } else {
+      // Фолбек если API недоступен
+      await telegram.showAlert('Оплата доступна только в Telegram приложении');
+      emit('close');
+    }
   } catch (err: any) {
-    console.error('Donation error:', err)
-    telegram.notificationOccurred('error')
-    await telegram.showAlert(t('donation.error'))
+    console.error('Donation error:', err);
+    telegram.notificationOccurred('error');
+    await telegram.showAlert(t('donation.error'));
+    emit('close');
   } finally {
-    isProcessing.value = false
+    isProcessing.value = false;
   }
 }
 </script>
@@ -71,7 +91,7 @@ async function handleDonate(amount: number) {
       </p>
 
       <div class="modal-footer">
-        <button 
+        <button
           class="btn btn-secondary btn-block"
           @click="emit('close')"
           :disabled="isProcessing"
@@ -96,7 +116,8 @@ async function handleDonate(amount: number) {
 }
 
 @keyframes sparkle {
-  0%, 100% {
+  0%,
+  100% {
     transform: scale(1) rotate(0deg);
     filter: brightness(1);
   }
@@ -216,7 +237,8 @@ async function handleDonate(amount: number) {
 }
 
 @keyframes pulse {
-  0%, 100% {
+  0%,
+  100% {
     opacity: 0.6;
   }
   50% {
