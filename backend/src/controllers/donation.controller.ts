@@ -63,8 +63,14 @@ export class DonationController {
           ? 'Поддержка разработки 🚀'
           : 'Большое спасибо! 🎉';
 
+      const invoice_link = await telegramService.createDonationInvoiceLink(
+        validated.amount,
+        description
+      );
+
       // Возвращаем данные для создания инвойса на фронте
       return c.json({
+        link: invoice_link,
         title: 'Поддержать автора ⭐',
         description,
         payload: `donation_${validated.amount}_${Date.now()}`,

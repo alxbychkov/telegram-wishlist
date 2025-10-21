@@ -104,6 +104,9 @@ async function handleDonate(amount: number) {
 </template>
 
 <style scoped>
+.modal-title {
+  text-align: center;
+}
 .donation-modal {
   max-width: 400px;
 }

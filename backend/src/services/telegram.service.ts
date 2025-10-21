@@ -221,6 +221,42 @@ class TelegramService {
       throw error;
     }
   }
+
+  // Пример для Stars (XTR)
+  async createDonationInvoiceLink(
+    amount: number,
+    description: string
+  ): Promise<string> {
+    if (!this.bot) throw new Error('Bot not initialized');
+
+    try {
+      const link = await this.bot.createInvoiceLink(
+        'Поддержать автора ⭐', // title
+        description, // description
+        `donation_${amount}_${Date.now()}`, // payload
+        '', // provider_token — пусто для Stars
+        'XTR', // currency
+        [
+          {
+            label: `${amount} ⭐`,
+            amount: amount,
+          },
+        ],
+        {
+          need_name: false,
+          need_phone_number: false,
+          need_email: false,
+          need_shipping_address: false,
+          is_flexible: false,
+        }
+      );
+
+      return link;
+    } catch (error) {
+      console.error('Create invoice link error:', error);
+      throw error;
+    }
+  }
 }
 
 export const telegramService = new TelegramService();
