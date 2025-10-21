@@ -74,7 +74,7 @@ function formatDate(date: string): string {
       <h1 class="page-title">{{ $t('secretSanta.title') }}</h1>
     </div>
 
-    <div v-if="!isDev" class="page-content">
+    <div v-if="isDev" class="page-content">
       <button
         class="btn btn-primary btn-block create-btn"
         @click="handleCreate"
