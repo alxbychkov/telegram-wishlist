@@ -23,7 +23,7 @@ class TelegramService {
     // /start команда
     this.bot.onText(/\/start/, (msg) => {
       const chatId = msg.chat.id;
-      const webAppUrl = `https://t.me/${process.env.BOT_USERNAME}/wishlist`;
+      const webAppUrl = `https://t.me/${process.env.BOT_USERNAME}`;
 
       this.bot?.sendMessage(
         chatId,
